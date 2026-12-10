@@ -7,7 +7,7 @@
 
 <header class="top">
   <a class="logo" routerLink="/" aria-label="Incident Copilot home">
-    <span class="mark" aria-hidden="true">IC</span>
+    <app-brand-mark [size]="30" />
     <span>Incident Copilot</span>
   </a>
   <nav class="top-nav" aria-label="Page sections">
@@ -19,18 +19,18 @@
 </header>
 
 <main id="main">
-  <!-- Hero: the camera. The mock console pulls back as the page scrolls and follows the pointer. -->
+  <!-- Hero: the mock console pulls back as you scroll and follows the pointer. -->
   <section class="hero" #hero (pointermove)="spot(hero, $event); tilt(hero, $event)" (pointerleave)="rest(hero)" aria-labelledby="hero-h">
     <div class="hero-copy">
-      <p class="eyebrow enter" style="--i: 0">Live Incident Copilot · for on-call engineers</p>
+      <p class="eyebrow pill enter" style="--i: 0"><span class="pill-dot" aria-hidden="true"></span>For on-call engineers</p>
       <h1 id="hero-h" class="display">
         @for (word of headline; track $index) {
-          <span class="w" [class.hot]="$index >= 8" style="--i: {{ $index }}">{{ word }}</span>
+          <span class="w" [class.hot]="$index >= 5" style="--i: {{ $index }}">{{ word }}</span>
         }
       </h1>
       <p class="lede enter" style="--i: 11">
-        Incident Copilot streams alerts, logs and service health into one console. Its summary points at
-        the exact log lines behind every claim, so you check the evidence before you act on it.
+        Alerts, logs and service health arrive in one console. The summary names the log lines behind
+        each claim, so you can check it before you act.
       </p>
       <div class="actions enter" style="--i: 12">
         <a class="btn primary" routerLink="/console" (pointermove)="magnet($any($event.currentTarget), $event)" (pointerleave)="unmagnet($any($event.currentTarget))">Open the console</a>
@@ -51,7 +51,7 @@
             <span class="s-status">mitigating</span>
             <span class="s-age mono">Open for 49m</span>
           </div>
-          <h2 class="s-title">Checkout p99 latency above 1.2 s</h2>
+          <p class="s-title">Checkout p99 latency above 1.2 s</p>
 
           <div class="s-summary">
             <div class="s-conf"><span>Copilot</span><span class="mono">69%</span></div>
@@ -74,7 +74,8 @@
     </div>
   </section>
 
-  <app-marquee />
+
+  <app-product />
 
   <!-- How it works: three rows, each with its own light. -->
   <section class="how" id="how" aria-labelledby="how-h">
@@ -130,7 +131,7 @@
       <div class="cam-panel">
         <ol class="log" aria-label="Log evidence for INC-2041">
           @for (line of evidence; track line.id) {
-            <li class="log-line" [class.lit]="litLines().has(line.id)" [class.dim]="!litLines().has(line.id)">
+            <li class="log-line" [class.lit]="litLines().has(line.id)">
               <span class="mono ts">{{ line.ts }}</span>
               <span class="lvl mono" [class.err]="line.level === 'ERROR'">{{ line.level }}</span>
               <span class="svc mono">{{ line.service }}</span>
@@ -150,36 +151,7 @@
         <h2 id="tr-h" class="h2">Where the failure starts, and where it spreads.</h2>
         <p class="body">The lit service is the one the copilot blames. The pulses show impact travelling back toward the edge.</p>
       </div>
-      <div class="trail-stage spot-row" (pointermove)="spot($any($event.currentTarget), $event)">
-        <svg viewBox="0 0 640 300" role="img" aria-label="Causal trail: postgres-orders is the likely root cause; checkout-api and payments show symptoms; gateway is healthy.">
-          <defs>
-            <radialGradient id="rootGlow" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stop-color="#ff7a45" stop-opacity="0.55" />
-              <stop offset="100%" stop-color="#ff7a45" stop-opacity="0" />
-            </radialGradient>
-          </defs>
-          <path id="e1" class="edge" d="M110 150 L250 150" />
-          <path id="e2" class="edge" d="M250 150 L430 70" />
-          <path id="e3" class="edge hot-edge" d="M250 150 L430 230" />
-
-          <circle cx="430" cy="230" r="44" fill="url(#rootGlow)" class="root-halo" />
-          <circle cx="110" cy="150" r="22" class="node ok" />
-          <circle cx="250" cy="150" r="22" class="node deg" />
-          <circle cx="430" cy="70" r="22" class="node deg" />
-          <circle cx="430" cy="230" r="24" class="node root" />
-
-          <text x="110" y="196" class="label" text-anchor="middle">gateway</text>
-          <text x="250" y="196" class="label" text-anchor="middle">checkout-api</text>
-          <text x="430" y="40" class="label" text-anchor="middle">payments</text>
-          <text x="430" y="284" class="label root-label" text-anchor="middle">postgres-orders</text>
-
-          @for (d of [0, 1.4]; track d) {
-            <circle r="4.5" class="flow">
-              <animateMotion dur="3.2s" [attr.begin]="d + 's'" repeatCount="indefinite" path="M430 230 L250 150 L110 150" />
-            </circle>
-          }
-        </svg>
-      </div>
+      <app-graph3d />
     </div>
   </section>
 
@@ -189,7 +161,7 @@
   <section class="parts" aria-labelledby="parts-h">
     <div class="wrap">
       <p class="eyebrow">In the console</p>
-      <h2 id="parts-h" class="h2">Everything an incident needs, on one screen.</h2>
+      <h2 id="parts-h" class="h2">What you use during an incident.</h2>
       <ul class="rows">
         <li class="row spot-row" (pointermove)="spot($any($event.currentTarget), $event)">
           <h3>Live feed</h3>

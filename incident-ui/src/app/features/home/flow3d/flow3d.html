@@ -1,0 +1,46 @@
+<div class="flow">
+  <header class="flow-head">
+    <div>
+      <p class="eyebrow">How it works inside</p>
+      <h2 class="flow-h">One incident, from the alert to the screen.</h2>
+    </div>
+    <button type="button" class="tour" (click)="touring() ? stopTour() : tour()" [attr.aria-pressed]="touring()">
+      {{ touring() ? 'Stop the tour' : 'Fly the flow' }}
+    </button>
+  </header>
+
+  <div class="stage" #host role="img" aria-label="A 3D model of the system: alerts and logs enter through a seam into the incident service, which runs the copilot and streams changes to the console. Drag to orbit, scroll to zoom, right-drag to pan. Click a part for what it does.">
+    @if (ready()) {
+      @for (p of parts; track p.id) {
+        <span class="lbl" [attr.data-id]="p.id" [class.on]="selected() === p.id">{{ p.title }}</span>
+      }
+    }
+    @if (unsupported()) {
+      <p class="fallback">This 3D view needs WebGL, which this browser does not offer. The parts are listed below.</p>
+    }
+    <div class="vignette" aria-hidden="true"></div>
+    <p class="hint mono" aria-hidden="true">Drag to orbit · scroll to zoom · right-drag to pan</p>
+  </div>
+
+  <ul class="parts" aria-label="Parts of the system">
+    @for (p of parts; track p.id) {
+      <li>
+        <button type="button" class="part" [class.on]="selected() === p.id" [attr.aria-pressed]="selected() === p.id" (click)="stopTour(); select(selected() === p.id ? null : p.id)">{{ p.title }}</button>
+      </li>
+    }
+  </ul>
+
+  <div class="detail" aria-live="polite">
+    @if (detail(); as d) {
+      <div class="detail-head">
+        <h4>{{ d.title }}</h4>
+        <ul class="tags" aria-label="Technology">
+          @for (t of d.tech; track t) { <li>{{ t }}</li> }
+        </ul>
+      </div>
+      <p>{{ d.body }}</p>
+    } @else {
+      <p class="empty">Click any part in the model, or pick one below, to see what it does.</p>
+    }
+  </div>
+</div>

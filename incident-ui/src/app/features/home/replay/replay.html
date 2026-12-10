@@ -1,10 +1,9 @@
 <section class="section" id="replay" aria-labelledby="rp-h">
   <div class="wrap">
-    <span class="num">03 — REPLAY</span>
     <div class="head">
       <div>
         <p class="eyebrow">Replay an incident</p>
-        <h2 id="rp-h" class="h2">Drag through an incident and watch the evidence arrive.</h2>
+        <h2 id="rp-h" class="h2">Scrub through the incident as it happened.</h2>
       </div>
       <p class="body">This is the checkout incident from the console, in order. Move the scrubber and the timeline and the copilot's summary fill in at the moment each was known.</p>
     </div>
@@ -18,6 +17,7 @@
         <div class="stat mono">{{ visible().length }} of {{ moments.length }} events</div>
       </div>
 
+      <label class="scrub-label mono" for="scrub">Drag through the timeline</label>
       <div class="track-wrap">
         <div class="track" aria-hidden="true">
           <span class="fill" [style.width.%]="progress()"></span>
@@ -28,12 +28,13 @@
         <input
           type="range"
           class="scrub"
+          id="scrub"
           min="0"
           [max]="max"
           step="1"
           [value]="index()"
           aria-label="Scrub through the incident timeline"
-          [attr.aria-valuetext]="current().time + ' — ' + current().text"
+          [attr.aria-valuetext]="current().time + ': ' + current().text"
           (input)="onScrub($any($event.target).value)"
         />
       </div>

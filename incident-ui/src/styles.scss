@@ -237,3 +237,31 @@ input { font: inherit; }
   .page-head h1 { font-size: 24px; }
   .page-head .btn { white-space: nowrap; }
 }
+
+/* ---------- finish pass: page heads, focus, route motion, reduced motion ---------- */
+.page-head .eyebrow { display: inline-block; font: 600 11.5px/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); }
+.page-head h1 { font-size: 34px; font-weight: 600; letter-spacing: -0.03em; }
+.page-head::after {
+  content: '';
+  position: absolute;
+  left: 40px;
+  right: 40px;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(90deg, var(--rule), transparent 70%);
+}
+.page-head { position: relative; }
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+button:focus-visible, a:focus-visible { outline-offset: 3px; }
+
+/* Route changes: the old page lifts away, the new one settles in. */
+::view-transition-old(root) { animation: vt-out 0.28s var(--ease) both; }
+::view-transition-new(root) { animation: vt-in 0.5s var(--ease-out) both; }
+@keyframes vt-out { to { opacity: 0; transform: translateY(-6px); } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(12px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*), ::view-transition-new(*), ::view-transition-group(*) { animation: none !important; }
+  html { scroll-behavior: auto; }
+}

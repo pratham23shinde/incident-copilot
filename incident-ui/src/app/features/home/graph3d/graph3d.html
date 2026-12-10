@@ -1,0 +1,58 @@
+<div class="top">
+  @if (open().length) {
+    <div class="picker" role="group" aria-label="Choose an open incident">
+      @for (inc of open(); track inc.id) {
+        <button type="button" [class.on]="current()?.id === inc.id" [attr.aria-pressed]="current()?.id === inc.id" (click)="pick(inc.id)">
+          <span class="mono">{{ inc.id }}</span>
+        </button>
+      }
+    </div>
+  }
+</div>
+
+<div class="stage" #host role="img" aria-label="Live service graph in 3D. Drag to orbit, scroll to zoom, click a service to fly to it. The lit services are the trail of the incident you have picked.">
+  <div class="labels" aria-hidden="true">
+    @for (name of labels(); track name) {
+      <span
+        class="lbl"
+        [attr.data-name]="name"
+        [class.root]="name === model().rootName"
+        [class.quiet]="quiet(name)"
+        [class.hover]="hovered() === name"
+        [class.picked]="selected() === name"
+      >{{ name }}</span>
+    }
+  </div>
+
+  @if (selected()) {
+    <button type="button" class="reset" (click)="select(null)">Back to overview</button>
+  }
+
+  @if (selectedService(); as s) {
+    <aside class="card" aria-live="polite">
+      <p class="card-name mono">{{ s.name }}</p>
+      <p class="row"><span>Team</span><b>{{ s.team }}</b></p>
+      <p class="row"><span>Health</span><b class="health {{ s.health }}">{{ s.health }}</b></p>
+      <p class="row"><span>p99</span><b class="mono">{{ s.p99Ms }} ms</b></p>
+      <p class="row"><span>Errors</span><b class="mono">{{ s.errorRate | number: '1.1-1' }}%</b></p>
+      <p class="row"><span>Calls</span><b>{{ s.dependsOn.join(', ') || 'nothing' }}</b></p>
+      <p class="row"><span>Called by</span><b>{{ s.calledBy.join(', ') || 'nothing' }}</b></p>
+      <a class="card-link" routerLink="/health">Open service health</a>
+    </aside>
+  }
+
+  <p class="hint mono" aria-hidden="true">Drag to orbit · scroll to zoom · click a service</p>
+  @if (unsupported()) {
+    <p class="fallback">This view needs WebGL, which this browser does not offer. The services are listed below.</p>
+  }
+</div>
+
+<ul class="chips" aria-label="Services in the graph">
+  @for (s of model().services; track s.name) {
+    <li>
+      <button type="button" class="chip" [class.on]="selected() === s.name" [class.quiet]="quiet(s.name)" [attr.aria-pressed]="selected() === s.name" (click)="select(selected() === s.name ? null : s.name)">
+        <span class="chip-dot {{ s.health }}" aria-hidden="true"></span>{{ s.name }}
+      </button>
+    </li>
+  }
+</ul>

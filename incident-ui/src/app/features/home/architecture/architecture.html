@@ -1,12 +1,11 @@
 <section class="section" id="architecture" aria-labelledby="arch-h">
   <div class="wrap">
-    <span class="num">04 — ARCHITECTURE</span>
     <div class="head">
       <div>
         <p class="eyebrow">How it is put together</p>
-        <h2 id="arch-h" class="h2">A console, a service, and a seam for your own alerts.</h2>
+        <h2 id="arch-h" class="h2">One service holds the state. The console reads it.</h2>
       </div>
-      <p class="body">The console holds no incident logic. It reads a snapshot, then listens to a stream. The Spring service owns the state, the analysis and the timeline.</p>
+      <p class="body">The console has no incident logic of its own. It loads a snapshot, then follows a live stream. The Spring service keeps the state, the analysis and the timeline.</p>
     </div>
 
     <div class="diagram lit" (pointermove)="spot($any($event.currentTarget), $event)">

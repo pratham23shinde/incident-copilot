@@ -192,3 +192,7 @@ h2 { margin: 0; font: 600 13px var(--sans); }
   .logs li { grid-template-columns: 56px 44px minmax(0, 1fr); }
   .logs .svc-name { display: none; }
 }
+
+/* Pinned evidence: the copilot summary stays in view while the log lines scroll past. */
+.summary { position: sticky; top: 16px; z-index: 2; }
+@media (max-width: 900px) { .summary { position: static; } }

@@ -116,3 +116,12 @@ kbd {
   .feed li .f-svc { display: none; }
   article { min-height: 0; }
 }
+
+/* On a phone the feed keeps the title and the age; the service name moves out of the way. */
+@media (max-width: 600px) {
+  .feed li { grid-template-columns: 50px minmax(0, 1fr) auto; }
+  .feed .f-svc { display: none; }
+}
+@media (max-width: 600px) {
+  .f-title { white-space: normal; min-width: 0; }
+}

@@ -19,6 +19,8 @@ export class IncidentService {
   private readonly _runbooks = signal<Runbook[]>([]);
   readonly runbooks = this._runbooks.asReadonly();
   readonly connected = signal(false);
+  /** False until the first connection opens, so startup reads as Connecting, not as a failure. */
+  readonly hasConnected = signal(false);
   readonly lastEventAt = signal<Date | null>(null);
   readonly newIds = signal<ReadonlySet<string>>(new Set());
 
@@ -94,6 +96,7 @@ export class IncidentService {
       // The server does not replay missed events, so re-read the snapshot after a drop.
       if (hasConnected) this.loadSnapshot();
       hasConnected = true;
+      this.hasConnected.set(true);
       this.connected.set(true);
     };
     source.onerror = () => this.connected.set(false); // EventSource retries on its own

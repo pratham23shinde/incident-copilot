@@ -1,7 +1,7 @@
-<div class="console" [class.bare]="isHome()">
+<div class="console" [class.bare]="isHome()" [class.compact]="density() === 'compact'">
   <aside class="rail" aria-label="Primary">
     <a class="brand" routerLink="/" aria-label="Incident Copilot home">
-      <span class="brand-mark" aria-hidden="true">IC</span>
+      <app-brand-mark [size]="30" />
       <div>
         <strong>Incident Copilot</strong>
         <small>commerce · prod</small>
@@ -45,9 +45,12 @@
     <div class="rail-foot">
       <div class="stream" [class.off]="!store.connected()">
         <span class="dot" aria-hidden="true"></span>
-        {{ store.connected() ? 'Live' : 'Reconnecting' }}
+        {{ store.connected() ? 'Live' : (store.hasConnected() ? 'Reconnecting' : 'Connecting') }}
         <span class="muted">· last event {{ store.lastEventAt() | date: 'HH:mm:ss' }}</span>
       </div>
+      <button type="button" class="shortcuts-btn" (click)="helpOpen.set(true)" aria-label="Keyboard shortcuts">
+        <kbd>?</kbd> Shortcuts
+      </button>
       <div class="clock">{{ now() | date: 'EEE d MMM · HH:mm:ss' }}</div>
     </div>
   </aside>
@@ -61,6 +64,10 @@
       </label>
       <button type="button" class="palette-btn" (click)="openPalette()" aria-label="Open command palette">
         <span>Jump to</span><kbd>Ctrl K</kbd>
+      </button>
+      <button type="button" class="density" [attr.aria-pressed]="density() === 'compact'" (click)="toggleDensity()" [attr.aria-label]="density() === 'compact' ? 'Switch to comfortable rows' : 'Switch to compact rows'">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        {{ density() === 'compact' ? 'Compact' : 'Comfortable' }}
       </button>
       @if (store.activeCount() > 0) {
         <span class="status-chip">{{ store.activeCount() }} open · {{ store.degradedCount() }} services at risk</span>
@@ -103,6 +110,32 @@
         <li class="pal-empty">Nothing matches “{{ paletteQuery() }}”.</li>
       }
     </ul>
-    <div class="palette-foot mono">↑↓ move · ↵ open · esc close</div>
+    <div class="palette-foot mono">↑↓ move · ↵ open · esc close · ? shortcuts</div>
+  </div>
+}
+
+@if (!isHome() && tourOpen()) {
+  <app-tour (done)="tourOpen.set(false)" />
+}
+
+<app-toast-stack />
+
+@if (helpOpen()) {
+  <div class="scrim" (click)="helpOpen.set(false)" aria-hidden="true"></div>
+  <div class="help enter" style="--i: 0" role="dialog" aria-modal="true" aria-labelledby="help-h">
+    <div class="help-head">
+      <h2 id="help-h">Keyboard shortcuts</h2>
+      <button type="button" class="help-x" (click)="helpOpen.set(false)" aria-label="Close shortcuts">Esc</button>
+    </div>
+    <dl class="keys">
+      <div><dt><kbd>Ctrl</kbd> <kbd>K</kbd></dt><dd>Jump to a page or incident</dd></div>
+      <div><dt><kbd>g</kbd> then <kbd>c</kbd></dt><dd>Command center</dd></div>
+      <div><dt><kbd>g</kbd> then <kbd>i</kbd></dt><dd>Incident feed</dd></div>
+      <div><dt><kbd>g</kbd> then <kbd>h</kbd></dt><dd>Service health</dd></div>
+      <div><dt><kbd>g</kbd> then <kbd>r</kbd></dt><dd>Runbooks</dd></div>
+      <div><dt><kbd>j</kbd> <kbd>k</kbd></dt><dd>Move between incidents in the feed</dd></div>
+      <div><dt><kbd>Enter</kbd></dt><dd>Open the focused row</dd></div>
+      <div><dt><kbd>?</kbd></dt><dd>Show or hide this list</dd></div>
+    </dl>
   </div>
 }

@@ -1,0 +1,24 @@
+<section class="section" id="product" aria-labelledby="prod-h">
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <p class="eyebrow">See it running</p>
+        <h2 id="prod-h" class="h2">The whole console, on one screen.</h2>
+      </div>
+      <p class="body">This is the real console with simulated incidents. Open the feed, pick an incident, and the copilot's summary sits next to the lines it cites.</p>
+    </div>
+
+    <div class="stage" (pointermove)="spot(frame, $event)" #frame>
+      <div class="frame">
+        <div class="bar" aria-hidden="true">
+          <i></i><i></i><i></i>
+          <span class="url mono">localhost · command center</span>
+        </div>
+        <img src="/product/console.png" width="2880" height="1800" alt="The command center: open incident count, service health, and the causal trail with the failing service lit." loading="lazy" decoding="async" />
+        <div class="glass" aria-hidden="true"></div>
+      </div>
+    </div>
+
+    <app-flow3d />
+  </div>
+</section>

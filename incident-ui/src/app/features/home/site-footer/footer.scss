@@ -5,7 +5,7 @@
 .brand strong { font: 600 18px var(--display); display: block; margin-top: 14px; }
 .mark { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 7px; background: var(--ink); color: #0a0a0b; font: 700 12px/1 var(--mono); }
 .col { display: flex; flex-direction: column; gap: 12px; }
-.col h4 { margin: 0 0 6px; font: 600 11px/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-3); }
+.col h3 { margin: 0 0 6px; font: 600 11px/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-3); }
 .col a, .col > span:not(.status) { color: var(--ink-2); text-decoration: none; font-size: 14.5px; width: fit-content; position: relative; transition: color 0.2s var(--ease); }
 .col a::after { content: ''; position: absolute; left: 0; right: 100%; bottom: -3px; height: 1px; background: var(--accent); transition: right 0.35s var(--ease-out); }
 .col a:hover { color: var(--ink); }
@@ -17,6 +17,15 @@
 .btn { display: inline-flex; align-items: center; height: 36px; padding: 0 14px; border-radius: var(--r); font: 600 13.5px/1 var(--sans); text-decoration: none; transition: transform 0.18s var(--ease), box-shadow 0.25s var(--ease); }
 .btn:hover { transform: translateY(-2px); }
 .btn.primary { background: var(--ink); color: #0a0a0b; }
+/* A large wordmark that fades into the floor of the page: the brand's last word. */
+.wordmark {
+  margin-top: 88px;
+  font: 650 clamp(56px, 11.2vw, 166px)/0.8 var(--display);
+  letter-spacing: -0.05em;
+  white-space: nowrap;
+  color: rgba(255, 255, 255, 0.07);
+  user-select: none;
+}
 .legal { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 14px; margin-top: 72px; padding-top: 26px; border-top: 1px solid var(--rule-2); color: var(--ink-3); font-size: 13px; }
 @media (max-width: 900px) {
   .top { grid-template-columns: 1fr 1fr; gap: 36px 24px; }

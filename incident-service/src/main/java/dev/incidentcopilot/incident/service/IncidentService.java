@@ -137,6 +137,21 @@ public class IncidentService {
         return Optional.of(updated);
     }
 
+    /**
+     * Keeps the console readable: once more than {@code maxOpen} incidents are open, the
+     * oldest are resolved with a timeline note. Real deployments would resolve these by hand.
+     */
+    public synchronized void autoResolveBeyond(int maxOpen) {
+        List<Incident> open = incidents.values().stream()
+                .filter(i -> i.status() != IncidentStatus.RESOLVED)
+                .sorted(Comparator.comparing(Incident::openedAt))
+                .toList();
+        int excess = open.size() - maxOpen;
+        for (int n = 0; n < excess; n++) {
+            changeStatus(open.get(n).id(), IncidentStatus.RESOLVED, "Resolved after mitigation", "copilot");
+        }
+    }
+
     private Optional<Incident> find(String id) {
         return Optional.ofNullable(incidents.get(id));
     }

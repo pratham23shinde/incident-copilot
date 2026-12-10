@@ -21,8 +21,12 @@ export class Faq {
       a: 'Not in this build. Alerts and logs are simulated. The incident service has one seam for a real source, and the console does not need to change when you add one.',
     },
     {
+      q: 'Why is there no database?',
+      a: 'State lives in memory behind one lock. That keeps this build small and easy to read. A production deployment would move the same state into a database behind the same service interface.',
+    },
+    {
       q: 'Does it work on a phone?',
-      a: 'Yes. The menu folds away, the causal trail becomes a list, and each panel stacks in reading order. Incidents stay readable on a small screen during a page.',
+      a: 'Yes. The menu folds away, the causal trail becomes a list, and each panel stacks in reading order. You can read an incident on a small screen, from bed at 3 a.m. if you need to.',
     },
   ];
 }

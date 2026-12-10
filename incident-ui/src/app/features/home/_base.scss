@@ -15,7 +15,7 @@
 }
 .body { margin: 0; font-size: 17px; line-height: 1.6; color: var(--ink-2); max-width: 50ch; }
 .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
-.section { padding: 128px 0; position: relative; }
+.section { padding: 72px 0; position: relative; }
 .section + .section::before {
   content: '';
   position: absolute;
@@ -59,7 +59,7 @@
 
 @media (max-width: 900px) {
   .wrap { padding: 0 20px; }
-  .section { padding: 84px 0; }
+  .section { padding: 56px 0; }
   .section + .section::before { left: 20px; right: 20px; }
 }
 @media (prefers-reduced-motion: reduce) {

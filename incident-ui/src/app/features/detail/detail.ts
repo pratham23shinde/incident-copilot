@@ -1,3 +1,4 @@
+import { ToastService } from '../../core/toast.service';
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { DatePipe, DecimalPipe } from '@angular/common';
@@ -24,6 +25,7 @@ export class Detail {
   /** Bound from the :id route segment (withComponentInputBinding). */
   readonly id = input.required<string>();
   private readonly store = inject(IncidentService);
+  private readonly toasts = inject(ToastService);
 
   protected readonly incident = computed(() => this.store.incident(this.id()));
   protected readonly runbook = computed(() => {
@@ -95,8 +97,16 @@ export class Detail {
     const inc = this.incident();
     const step = this.next();
     if (!inc || !step) return;
+    const previous = inc.status;
     if (step.to === 'resolved') this.resolvedAt.set(Date.now());
     this.store.setStatus(inc.id, step.to, step.text);
+    this.toasts.show(`${inc.id} moved to ${step.to}`, {
+      label: 'Undo',
+      run: () => {
+        this.store.setStatus(inc.id, previous, `Reverted to ${previous}`);
+        this.resolvedAt.set(0);
+      },
+    });
   }
 
   protected toggleStep(i: number): void {

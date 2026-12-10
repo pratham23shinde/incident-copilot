@@ -21,6 +21,9 @@ import java.util.concurrent.atomic.AtomicInteger;
 @ConditionalOnProperty(name = "incident.simulator.enabled", havingValue = "true", matchIfMissing = true)
 public class IncidentSimulator {
 
+    /** Open incidents never exceed this, so the console stays readable during a demo. */
+    private static final int MAX_OPEN = 10;
+
     private final IncidentService incidents;
     private final TaskScheduler scheduler;
     private final Duration investigationDelay;
@@ -37,6 +40,7 @@ public class IncidentSimulator {
     @Scheduled(initialDelayString = "${incident.simulator.initial-delay:PT5S}",
                fixedDelayString = "${incident.simulator.interval:PT14S}")
     public void raiseAlert() {
+        incidents.autoResolveBeyond(MAX_OPEN);
         List<SeedData.Alert> pool = SeedData.alertPool();
         SeedData.Alert alert = pool.get(Math.floorMod(next.getAndIncrement(), pool.size()));
         String id = incidents.open(alert).id();

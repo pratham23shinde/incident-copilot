@@ -5,7 +5,11 @@
       @if (store.loading()) {
         <span class="skeleton title-sk"></span>
       } @else {
-        {{ activeAnim() }} {{ activeAnim() === 1 ? 'incident needs' : 'incidents need' }} you.
+        @if (activeAnim() === 0) {
+          All clear. Nothing needs you.
+        } @else {
+          {{ activeAnim() }} {{ activeAnim() === 1 ? 'incident needs' : 'incidents need' }} you.
+        }
       }
     </h1>
   </div>

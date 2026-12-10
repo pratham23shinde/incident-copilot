@@ -4,7 +4,9 @@ import { Bento } from './bento/bento';
 import { Replay } from './replay/replay';
 import { Architecture } from './architecture/architecture';
 import { Faq } from './faq/faq';
-import { Marquee } from './marquee/marquee';
+import { BrandMark } from '../../shared/brand-mark';
+import { Product } from './product/product';
+import { Graph3d } from './graph3d/graph3d';
 import { Controls } from './controls/controls';
 import { SiteFooter } from './site-footer/footer';
 
@@ -36,11 +38,11 @@ const CLAIMS: Claim[] = [
   { text: 'payments timeouts follow checkout-api', lines: ['l-07'] },
 ];
 
-const HEADLINE = ['The', 'root', 'cause,', 'with', 'the', 'log', 'lines', 'that', 'prove', 'it.'];
+const HEADLINE = ['Incident', 'response,', 'with', 'the', 'log', 'lines', 'that', 'prove', 'it.'];
 
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, Bento, Replay, Architecture, Faq, Marquee, Controls, SiteFooter],
+  imports: [RouterLink, Bento, Replay, Architecture, Faq, Controls, SiteFooter, BrandMark, Product, Graph3d],
   templateUrl: './home.html',
   styleUrl: './home.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
