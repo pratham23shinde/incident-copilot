@@ -1,0 +1,22 @@
+<section class="section" id="faq" aria-labelledby="faq-h">
+  <div class="wrap faq-wrap">
+    <div>
+      <span class="num">05 — QUESTIONS</span>
+      <p class="eyebrow">FAQ</p>
+      <h2 id="faq-h" class="h2">What it does, and what it does not.</h2>
+      <p class="body">Short answers. The console itself is more direct than this page.</p>
+    </div>
+    <div class="items">
+      @for (item of items; track item.q; let i = $index) {
+        <details class="item" [open]="i === 0">
+          <summary>
+            <span class="mono n">{{ i + 1 < 10 ? '0' + (i + 1) : i + 1 }}</span>
+            <span class="q">{{ item.q }}</span>
+            <span class="plus" aria-hidden="true"></span>
+          </summary>
+          <p>{{ item.a }}</p>
+        </details>
+      }
+    </div>
+  </div>
+</section>

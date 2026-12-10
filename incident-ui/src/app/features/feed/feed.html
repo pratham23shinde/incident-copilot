@@ -1,0 +1,77 @@
+<header class="page-head enter" style="--i: 0">
+  <div>
+    <span class="eyebrow">Live feed · {{ store.activeCount() }} active</span>
+    <h1>Incidents</h1>
+  </div>
+  <span class="muted mono hint">Sorted by severity, then age</span>
+</header>
+
+<div class="toolbar enter" style="--i: 1" role="toolbar" aria-label="Filter incidents">
+  <div class="chips">
+    @for (f of filters; track f.value) {
+      <button type="button" class="chip" [class.on]="filter() === f.value" [attr.aria-pressed]="filter() === f.value" (click)="filter.set(f.value)">
+        {{ f.label }} <span class="n">{{ count(f.value) }}</span>
+      </button>
+    }
+  </div>
+  @if (store.query()) {
+    <span class="result mono">Search: “{{ store.query() }}”</span>
+  }
+</div>
+
+<div class="wrap">
+  @if (store.loading()) {
+    <div class="sk-table" aria-busy="true" aria-label="Loading incidents">
+      @for (k of [1, 2, 3, 4]; track k) {
+        <div class="sk-row">
+          <span class="skeleton sk-sev"></span>
+          <span class="skeleton sk-id"></span>
+          <span class="skeleton sk-title"></span>
+          <span class="skeleton sk-svc"></span>
+        </div>
+      }
+    </div>
+  } @else if (rows().length) {
+    <div class="table-card">
+    <table class="table" aria-label="Incidents">
+      <thead>
+        <tr>
+          <th scope="col">Sev</th>
+          <th scope="col">ID</th>
+          <th scope="col">Incident</th>
+          <th scope="col">Services</th>
+          <th scope="col">Owner</th>
+          <th scope="col">Opened</th>
+          <th scope="col">Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (inc of rows(); track inc.id) {
+          <tr [class.fresh]="store.newIds().has(inc.id)">
+            <td><span [class]="sevClass(inc.severity)">{{ inc.severity }}</span></td>
+            <td class="mono">
+              <a [routerLink]="['/incidents', inc.id]" class="link">{{ inc.id }}</a>
+            </td>
+            <td>
+              <a [routerLink]="['/incidents', inc.id]" class="title">{{ inc.title }}</a>
+              <div class="impact muted">{{ inc.impact }}</div>
+            </td>
+            <td class="mono svc">
+              @for (s of inc.services; track s) { <span>{{ s }}</span> }
+            </td>
+            <td>{{ inc.owner }}</td>
+            <td class="mono muted">{{ inc.openedAt | date: 'HH:mm' }}</td>
+            <td><span class="pill {{ inc.status }}">{{ inc.status }}</span></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    </div>
+  } @else {
+    <div class="empty enter" style="--i: 2">
+      <p class="empty-title">No incidents match these filters.</p>
+      <p class="muted">Try another severity, or clear the search.</p>
+      <button type="button" class="btn ghost" (click)="clearAll()">Clear filters</button>
+    </div>
+  }
+</div>

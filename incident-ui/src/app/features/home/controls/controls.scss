@@ -1,0 +1,28 @@
+@use '../base';
+
+.head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
+  gap: 48px;
+  align-items: end;
+  margin-bottom: 56px;
+}
+.controls { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--rule); }
+.ctl {
+  display: grid;
+  grid-template-columns: 60px minmax(0, 0.9fr) minmax(0, 1.4fr);
+  gap: 28px;
+  align-items: baseline;
+  padding: 30px 12px;
+  border-bottom: 1px solid var(--rule);
+  transition: background-color 0.3s var(--ease), padding 0.35s var(--ease-out);
+}
+.ctl:hover { background: rgba(255, 255, 255, 0.025); padding-left: 22px; }
+.n { color: var(--accent); font-size: 12px; }
+.ctl h3 { margin: 0; font: 600 22px/1.25 var(--display); letter-spacing: -0.01em; }
+.ctl p { margin: 0; color: var(--ink-2); line-height: 1.6; font-size: 16px; }
+@media (max-width: 900px) {
+  .head { grid-template-columns: 1fr; gap: 20px; }
+  .ctl { grid-template-columns: 40px 1fr; gap: 8px 14px; }
+  .ctl p { grid-column: 2; }
+}

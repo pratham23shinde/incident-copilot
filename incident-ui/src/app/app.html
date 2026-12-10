@@ -1,0 +1,108 @@
+<div class="console" [class.bare]="isHome()">
+  <aside class="rail" aria-label="Primary">
+    <a class="brand" routerLink="/" aria-label="Incident Copilot home">
+      <span class="brand-mark" aria-hidden="true">IC</span>
+      <div>
+        <strong>Incident Copilot</strong>
+        <small>commerce · prod</small>
+      </div>
+    </a>
+
+    <button
+      type="button"
+      class="menu-btn"
+      aria-controls="site-nav"
+      [attr.aria-expanded]="menuOpen()"
+      (click)="menuOpen.set(!menuOpen())"
+    >
+      <span class="sr-only">{{ menuOpen() ? 'Close menu' : 'Open menu' }}</span>
+      <span class="bars" [class.x]="menuOpen()" aria-hidden="true"><i></i><i></i><i></i></span>
+    </button>
+
+    <nav id="site-nav" class="nav" [class.open]="menuOpen()" (click)="menuOpen.set(false)" aria-label="Sections">
+      <span class="nav-label">Operate</span>
+      <a routerLink="/console" [routerLinkActiveOptions]="{ exact: true }" routerLinkActive="on">
+        <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="11" y="3" width="6" height="6" rx="1.5"/><rect x="3" y="11" width="6" height="6" rx="1.5"/><rect x="11" y="11" width="6" height="6" rx="1.5"/></svg>
+        <span class="txt">Command center</span>
+      </a>
+      <a routerLink="/incidents" routerLinkActive="on">
+        <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3l7.5 13h-15z"/><path d="M10 9v3.5M10 14.5v.5"/></svg>
+        <span class="txt">Incidents</span>
+        @if (store.activeCount() > 0) { <span class="count">{{ store.activeCount() }}</span> }
+      </a>
+      <a routerLink="/health" routerLinkActive="on">
+        <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 10h3l2-4.5 3.5 9 2-4.5h4.5"/></svg>
+        <span class="txt">Service health</span>
+        @if (store.degradedCount() > 0) { <span class="count warn">{{ store.degradedCount() }}</span> }
+      </a>
+      <span class="nav-label">Respond</span>
+      <a routerLink="/runbooks" routerLinkActive="on">
+        <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3.5h8.5L16 6v10.5H5z"/><path d="M8 9h5M8 12h5M8 15h3"/></svg>
+        <span class="txt">Runbooks</span>
+      </a>
+    </nav>
+
+    <div class="rail-foot">
+      <div class="stream" [class.off]="!store.connected()">
+        <span class="dot" aria-hidden="true"></span>
+        {{ store.connected() ? 'Live' : 'Reconnecting' }}
+        <span class="muted">· last event {{ store.lastEventAt() | date: 'HH:mm:ss' }}</span>
+      </div>
+      <div class="clock">{{ now() | date: 'EEE d MMM · HH:mm:ss' }}</div>
+    </div>
+  </aside>
+
+  <main class="stage" id="main">
+    <div class="topbar">
+      <label class="search">
+        <span class="sr-only">Search incidents, services or IDs</span>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M11 11l3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        <input type="search" placeholder="Search incidents, services, IDs" [value]="store.query()" (input)="store.query.set($any($event.target).value)" />
+      </label>
+      <button type="button" class="palette-btn" (click)="openPalette()" aria-label="Open command palette">
+        <span>Jump to</span><kbd>Ctrl K</kbd>
+      </button>
+      @if (store.activeCount() > 0) {
+        <span class="status-chip">{{ store.activeCount() }} open · {{ store.degradedCount() }} services at risk</span>
+      }
+      <div class="env" aria-label="Environment">
+        <span class="env-dot" aria-hidden="true"></span> Production
+      </div>
+    </div>
+    <router-outlet />
+  </main>
+</div>
+
+@if (paletteOpen()) {
+  <div class="scrim" (click)="closePalette()" aria-hidden="true"></div>
+  <div class="palette enter" style="--i: 0" role="dialog" aria-modal="true" aria-label="Jump to">
+    <input
+      #paletteInput
+      class="palette-input"
+      type="text"
+      placeholder="Jump to a page or incident"
+      [value]="paletteQuery()"
+      (input)="onQuery($any($event.target).value)"
+      aria-controls="palette-list"
+      [attr.aria-activedescendant]="'pal-' + paletteIndex()"
+    />
+    <ul id="palette-list" class="palette-list" role="listbox">
+      @for (item of paletteItems(); track item.label; let i = $index) {
+        <li
+          role="option"
+          [id]="'pal-' + i"
+          [attr.aria-selected]="i === paletteIndex()"
+          [class.active]="i === paletteIndex()"
+          (mouseenter)="paletteIndex.set(i)"
+          (click)="go(item)"
+        >
+          <span class="pal-label">{{ item.label }}</span>
+          <span class="pal-hint mono">{{ item.hint }}</span>
+        </li>
+      } @empty {
+        <li class="pal-empty">Nothing matches “{{ paletteQuery() }}”.</li>
+      }
+    </ul>
+    <div class="palette-foot mono">↑↓ move · ↵ open · esc close</div>
+  </div>
+}

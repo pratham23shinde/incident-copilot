@@ -1,0 +1,63 @@
+<section class="section" id="architecture" aria-labelledby="arch-h">
+  <div class="wrap">
+    <span class="num">04 — ARCHITECTURE</span>
+    <div class="head">
+      <div>
+        <p class="eyebrow">How it is put together</p>
+        <h2 id="arch-h" class="h2">A console, a service, and a seam for your own alerts.</h2>
+      </div>
+      <p class="body">The console holds no incident logic. It reads a snapshot, then listens to a stream. The Spring service owns the state, the analysis and the timeline.</p>
+    </div>
+
+    <div class="diagram lit" (pointermove)="spot($any($event.currentTarget), $event)">
+      <svg viewBox="0 0 960 330" role="img" aria-label="Alerts and logs feed the incident service over a seam; the service streams to the Angular console over server-sent events.">
+        <defs>
+          <linearGradient id="flow" x1="0" x2="1">
+            <stop offset="0" stop-color="#ff7a45" stop-opacity="0" />
+            <stop offset="0.5" stop-color="#ff7a45" />
+            <stop offset="1" stop-color="#ff7a45" stop-opacity="0" />
+          </linearGradient>
+        </defs>
+
+        <!-- Sources -->
+        <rect x="30" y="100" width="210" height="130" rx="14" class="box" />
+        <text x="54" y="138" class="bt">Alerts and logs</text>
+        <text x="54" y="164" class="bs">pager, log shipper, metrics</text>
+        <text x="54" y="206" class="bs mono">your sources</text>
+
+        <!-- Seam -->
+        <line x1="270" y1="100" x2="270" y2="230" class="seam" />
+        <text x="270" y="262" class="bs mono" text-anchor="middle">the seam</text>
+
+        <!-- Service -->
+        <rect x="330" y="70" width="290" height="190" rx="14" class="box hero-box" />
+        <text x="354" y="108" class="bt">Incident service</text>
+        <text x="354" y="134" class="bs">Spring Boot · port 8090</text>
+        <text x="354" y="176" class="bs">state, copilot, timeline</text>
+        <text x="354" y="200" class="bs">SSE stream, REST snapshot</text>
+        <text x="354" y="236" class="bs mono">no database in this build</text>
+
+        <!-- Console -->
+        <rect x="690" y="100" width="240" height="130" rx="14" class="box" />
+        <text x="714" y="138" class="bt">Command console</text>
+        <text x="714" y="164" class="bs">Angular, signals</text>
+        <text x="714" y="206" class="bs mono">reads and replays</text>
+
+        <!-- Flows -->
+        <path id="f-in" d="M240 165 L330 165" class="rail" />
+        <path id="f-out" d="M620 165 L690 165" class="rail" />
+        <path id="f-back" d="M690 200 L620 200" class="rail back" />
+        <circle r="4" class="pulse"><animateMotion dur="2.6s" repeatCount="indefinite" path="M240 165 L330 165" /></circle>
+        <circle r="4" class="pulse"><animateMotion dur="2.6s" begin="0.9s" repeatCount="indefinite" path="M620 165 L690 165" /></circle>
+        <circle r="3.5" class="pulse back-dot"><animateMotion dur="2.6s" begin="0.4s" repeatCount="indefinite" path="M690 200 L620 200" /></circle>
+        <text x="655" y="150" class="bs mono" text-anchor="middle">SSE</text>
+      </svg>
+    </div>
+
+    <ul class="facts">
+      <li><span class="mono">01</span>State lives in one place, behind one lock, so a person's status change and the copilot's update never race.</li>
+      <li><span class="mono">02</span>The console subscribes to events and re-reads a snapshot after a dropped connection, so nothing is silently missed.</li>
+      <li><span class="mono">03</span>A real alert source replaces the simulator by implementing one interface. The console does not change.</li>
+    </ul>
+  </div>
+</section>

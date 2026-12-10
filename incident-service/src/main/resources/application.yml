@@ -1,0 +1,25 @@
+server:
+  port: 8090
+
+spring:
+  application:
+    name: incident-service
+  jackson:
+    default-property-inclusion: non_null
+    serialization:
+      write-dates-as-timestamps: false
+
+incident:
+  cors:
+    allowed-origins: http://localhost:4400
+  simulator:
+    enabled: true
+    initial-delay: PT5S
+    interval: PT14S
+    investigation-delay: PT20S
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

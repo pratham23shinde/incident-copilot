@@ -1,0 +1,233 @@
+<div class="progress" aria-hidden="true" [style.transform]="'scaleX(' + progress() + ')'"></div>
+<div class="announce">
+  <span class="dot live" aria-hidden="true"></span>
+  <span>Demo build. Alerts and logs are simulated.</span>
+  <a routerLink="/console">Open the console →</a>
+</div>
+
+<header class="top">
+  <a class="logo" routerLink="/" aria-label="Incident Copilot home">
+    <span class="mark" aria-hidden="true">IC</span>
+    <span>Incident Copilot</span>
+  </a>
+  <nav class="top-nav" aria-label="Page sections">
+    <a href="#how">How it works</a>
+    <a href="#evidence">Evidence</a>
+    <a href="#trail">Causal trail</a>
+  </nav>
+  <a class="btn primary small" routerLink="/console">Open the console</a>
+</header>
+
+<main id="main">
+  <!-- Hero: the camera. The mock console pulls back as the page scrolls and follows the pointer. -->
+  <section class="hero" #hero (pointermove)="spot(hero, $event); tilt(hero, $event)" (pointerleave)="rest(hero)" aria-labelledby="hero-h">
+    <div class="hero-copy">
+      <p class="eyebrow enter" style="--i: 0">Live Incident Copilot · for on-call engineers</p>
+      <h1 id="hero-h" class="display">
+        @for (word of headline; track $index) {
+          <span class="w" [class.hot]="$index >= 8" style="--i: {{ $index }}">{{ word }}</span>
+        }
+      </h1>
+      <p class="lede enter" style="--i: 11">
+        Incident Copilot streams alerts, logs and service health into one console. Its summary points at
+        the exact log lines behind every claim, so you check the evidence before you act on it.
+      </p>
+      <div class="actions enter" style="--i: 12">
+        <a class="btn primary" routerLink="/console" (pointermove)="magnet($any($event.currentTarget), $event)" (pointerleave)="unmagnet($any($event.currentTarget))">Open the console</a>
+        <a class="btn ghost" href="#evidence">See the evidence</a>
+      </div>
+      <ul class="meta enter" style="--i: 13">
+        <li>Live stream over SSE</li>
+        <li>Cited root-cause summaries</li>
+        <li>Runbooks on the same screen</li>
+      </ul>
+    </div>
+
+    <div class="cam">
+      <div class="rig">
+        <div class="screen" #screen (pointermove)="spot(screen, $event)" role="img" aria-label="Sample incident INC-2041 with its copilot summary and cited log lines">
+          <div class="s-top">
+            <span class="sev s2">SEV2</span>
+            <span class="s-status">mitigating</span>
+            <span class="s-age mono">Open for 49m</span>
+          </div>
+          <h2 class="s-title">Checkout p99 latency above 1.2 s</h2>
+
+          <div class="s-summary">
+            <div class="s-conf"><span>Copilot</span><span class="mono">69%</span></div>
+            <p class="s-head">Most likely cause: postgres-orders is failing.</p>
+            <div class="s-bar"><i></i></div>
+            <ul class="s-claims">
+              <li><span class="tick"></span>postgres-orders logged 2 warning or error lines <em class="mono">l-03 · l-04</em></li>
+              <li><span class="tick"></span>checkout-api shows 2 warning or error lines <em class="mono">l-02 · l-05</em></li>
+            </ul>
+          </div>
+
+          <div class="s-services">
+            <div class="s-svc"><span class="dot d-deg"></span>checkout-api<em class="mono">1.31 s</em></div>
+            <div class="s-svc"><span class="dot d-deg"></span>payments<em class="mono">640 ms</em></div>
+            <div class="s-svc hot"><span class="dot d-deg"></span>postgres-orders<em class="mono">410 ms</em></div>
+            <div class="s-svc"><span class="dot d-ok"></span>inventory<em class="mono">112 ms</em></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <app-marquee />
+
+  <!-- How it works: three rows, each with its own light. -->
+  <section class="how" id="how" aria-labelledby="how-h">
+    <div class="wrap">
+      <p class="eyebrow">How it works</p>
+      <h2 id="how-h" class="h2">From the pager to a checked cause.</h2>
+      <ol class="steps">
+        <li class="step spot-row" (pointermove)="spot($any($event.currentTarget), $event)">
+          <span class="num mono">01</span>
+          <div>
+            <h3>The alert opens the incident</h3>
+            <p>It opens with a severity, the services it touches and an owner. Nothing waits for someone to type the context in.</p>
+          </div>
+        </li>
+        <li class="step spot-row" (pointermove)="spot($any($event.currentTarget), $event)">
+          <span class="num mono">02</span>
+          <div>
+            <h3>The copilot reads the logs</h3>
+            <p>Every warning and error line is read in order. A service that fails only because a dependency failed is not blamed.</p>
+          </div>
+        </li>
+        <li class="step spot-row" (pointermove)="spot($any($event.currentTarget), $event)">
+          <span class="num mono">03</span>
+          <div>
+            <h3>You confirm the cause</h3>
+            <p>The summary cites the lines it used. Open the runbook for the affected service, then record each step on the timeline.</p>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <app-bento />
+  <app-replay />
+
+  <!-- Evidence: claims on the left light up their log lines on the right. -->
+  <section class="evidence" id="evidence" aria-labelledby="ev-h">
+    <div class="wrap split">
+      <div class="ev-copy">
+        <p class="eyebrow">Evidence</p>
+        <h2 id="ev-h" class="h2">Every claim has a line behind it.</h2>
+        <p class="body">Pick a claim to see the log lines it rests on. If a claim has no line, the copilot does not make it.</p>
+        <div class="claims" role="group" aria-label="Copilot claims">
+          @for (claim of claims; track claim.text; let i = $index) {
+            <button type="button" class="claim" [class.on]="activeClaim() === i" [attr.aria-pressed]="activeClaim() === i" (click)="selectClaim(i)">
+              <span class="claim-text">{{ claim.text }}</span>
+              <span class="claim-ids mono">{{ claim.lines.join(' · ') }}</span>
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="cam-panel">
+        <ol class="log" aria-label="Log evidence for INC-2041">
+          @for (line of evidence; track line.id) {
+            <li class="log-line" [class.lit]="litLines().has(line.id)" [class.dim]="!litLines().has(line.id)">
+              <span class="mono ts">{{ line.ts }}</span>
+              <span class="lvl mono" [class.err]="line.level === 'ERROR'">{{ line.level }}</span>
+              <span class="svc mono">{{ line.service }}</span>
+              <span class="msg mono">{{ line.message }}</span>
+            </li>
+          }
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- Causal trail: the failure starts at the lit node and travels upstream. -->
+  <section class="trail" id="trail" aria-labelledby="tr-h">
+    <div class="wrap split">
+      <div class="tr-copy">
+        <p class="eyebrow">Causal trail</p>
+        <h2 id="tr-h" class="h2">Where the failure starts, and where it spreads.</h2>
+        <p class="body">The lit service is the one the copilot blames. The pulses show impact travelling back toward the edge.</p>
+      </div>
+      <div class="trail-stage spot-row" (pointermove)="spot($any($event.currentTarget), $event)">
+        <svg viewBox="0 0 640 300" role="img" aria-label="Causal trail: postgres-orders is the likely root cause; checkout-api and payments show symptoms; gateway is healthy.">
+          <defs>
+            <radialGradient id="rootGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#ff7a45" stop-opacity="0.55" />
+              <stop offset="100%" stop-color="#ff7a45" stop-opacity="0" />
+            </radialGradient>
+          </defs>
+          <path id="e1" class="edge" d="M110 150 L250 150" />
+          <path id="e2" class="edge" d="M250 150 L430 70" />
+          <path id="e3" class="edge hot-edge" d="M250 150 L430 230" />
+
+          <circle cx="430" cy="230" r="44" fill="url(#rootGlow)" class="root-halo" />
+          <circle cx="110" cy="150" r="22" class="node ok" />
+          <circle cx="250" cy="150" r="22" class="node deg" />
+          <circle cx="430" cy="70" r="22" class="node deg" />
+          <circle cx="430" cy="230" r="24" class="node root" />
+
+          <text x="110" y="196" class="label" text-anchor="middle">gateway</text>
+          <text x="250" y="196" class="label" text-anchor="middle">checkout-api</text>
+          <text x="430" y="40" class="label" text-anchor="middle">payments</text>
+          <text x="430" y="284" class="label root-label" text-anchor="middle">postgres-orders</text>
+
+          @for (d of [0, 1.4]; track d) {
+            <circle r="4.5" class="flow">
+              <animateMotion dur="3.2s" [attr.begin]="d + 's'" repeatCount="indefinite" path="M430 230 L250 150 L110 150" />
+            </circle>
+          }
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <app-architecture />
+
+  <!-- What is on the screen: editorial rows, not cards. -->
+  <section class="parts" aria-labelledby="parts-h">
+    <div class="wrap">
+      <p class="eyebrow">In the console</p>
+      <h2 id="parts-h" class="h2">Everything an incident needs, on one screen.</h2>
+      <ul class="rows">
+        <li class="row spot-row" (pointermove)="spot($any($event.currentTarget), $event)">
+          <h3>Live feed</h3>
+          <p>New incidents arrive over a live stream and sort by severity. Nothing needs a refresh.</p>
+          <a routerLink="/incidents" class="go">Open the feed</a>
+        </li>
+        <li class="row spot-row" (pointermove)="spot($any($event.currentTarget), $event)">
+          <h3>Service health</h3>
+          <p>Latency, error rate and trend for each service, with the services each one depends on.</p>
+          <a routerLink="/health" class="go">View health</a>
+        </li>
+        <li class="row spot-row" (pointermove)="spot($any($event.currentTarget), $event)">
+          <h3>Runbooks</h3>
+          <p>Steps in order, with the commands copied as written. Runbooks not reviewed in 90 days are flagged.</p>
+          <a routerLink="/runbooks" class="go">Open runbooks</a>
+        </li>
+        <li class="row spot-row" (pointermove)="spot($any($event.currentTarget), $event)">
+          <h3>Jump anywhere</h3>
+          <p>Press Ctrl K to reach any page or incident by its ID, a service name or a word from its title.</p>
+          <span class="go muted">Works from every screen</span>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <app-controls />
+  <app-faq />
+
+  <!-- Closing band with its own light. -->
+  <section class="close spot-row" (pointermove)="spot($any($event.currentTarget), $event)" aria-labelledby="close-h">
+    <div class="wrap close-inner">
+      <h2 id="close-h" class="display-2">Open the console and watch the next alert arrive.</h2>
+      <div class="actions">
+        <a class="btn primary" routerLink="/console" (pointermove)="magnet($any($event.currentTarget), $event)" (pointerleave)="unmagnet($any($event.currentTarget))">Open the console</a>
+        <a class="btn ghost" routerLink="/runbooks">Read a runbook</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<app-site-footer />

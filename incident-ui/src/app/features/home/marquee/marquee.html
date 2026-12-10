@@ -1,0 +1,12 @@
+<section class="strip" aria-label="What the console does">
+  <div class="track" [class.paused]="paused()">
+    @for (item of items; track $index) {
+      <span class="item" [attr.aria-hidden]="$index >= 8 ? 'true' : null">
+        <span class="star" aria-hidden="true">✦</span>{{ item }}
+      </span>
+    }
+  </div>
+  <button type="button" class="pause" (click)="toggle()" [attr.aria-pressed]="paused()">
+    {{ paused() ? 'Play' : 'Pause' }}
+  </button>
+</section>

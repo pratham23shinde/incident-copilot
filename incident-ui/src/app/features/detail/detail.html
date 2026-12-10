@@ -1,0 +1,153 @@
+@if (incident(); as inc) {
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <a routerLink="/incidents">Incidents</a>
+    <span aria-hidden="true">/</span>
+    <span class="mono">{{ inc.id }}</span>
+  </nav>
+
+  <header class="head enter" style="--i: 0">
+    <div class="head-main">
+      <div class="meta">
+        <span [class]="sevClass(inc.severity)">{{ inc.severity }}</span>
+        <span class="pill {{ inc.status }}">{{ inc.status }}</span>
+        <span class="muted mono">{{ inc.status === 'resolved' ? 'Lasted' : 'Open for' }} {{ elapsed(inc.openedAt, inc.status === 'resolved') }}</span>
+      </div>
+      <h1>{{ inc.title }}</h1>
+      <p class="impact">{{ inc.impact }}</p>
+    </div>
+    <div class="actions">
+      @if (next(); as step) {
+        <button type="button" class="btn" (click)="advance()">{{ step.label }}</button>
+      } @else {
+        <span class="done-tag">Resolved</span>
+      }
+      <a routerLink="/runbooks" class="btn ghost">Open runbook</a>
+    </div>
+  </header>
+
+  <dl class="facts enter" style="--i: 1">
+    <div><dt>Owner</dt><dd>{{ inc.owner }}</dd></div>
+    <div><dt>Opened</dt><dd class="mono">{{ inc.openedAt | date: 'HH:mm' }} UTC</dd></div>
+    <div><dt>Affected</dt><dd>{{ inc.services.length }} services</dd></div>
+    <div><dt>Evidence</dt><dd class="mono">{{ inc.logs.length }} lines · {{ citedCount() }} cited</dd></div>
+  </dl>
+
+  <div class="layout">
+    <div class="main">
+      <section class="card summary enter" style="--i: 2" aria-labelledby="sum-h">
+        <header class="card-head">
+          <h2 id="sum-h">Copilot summary</h2>
+          @if (inc.summary.confidence > 0) {
+            <span class="conf">
+              <span class="conf-bar" aria-hidden="true"><span [style.width.%]="inc.summary.confidence * 100"></span></span>
+              <span class="mono">{{ inc.summary.confidence * 100 | number: '1.0-0' }}% confidence</span>
+            </span>
+          }
+        </header>
+        <p class="headline">{{ inc.summary.headline }}</p>
+        <p class="body">{{ inc.summary.body }}</p>
+
+        @if (inc.summary.citations.length) {
+          <ul class="cites" aria-label="Cited evidence">
+            @for (c of inc.summary.citations; track c.claim) {
+              <li>
+                <button type="button" [class.on]="picked() === c" [attr.aria-pressed]="picked() === c" (click)="pick(c)">
+                  <span>{{ c.claim }}</span>
+                  <span class="refs mono">{{ c.logIds.join(' · ') }}</span>
+                </button>
+              </li>
+            }
+          </ul>
+          <p class="hint">Select a claim to highlight the log lines behind it.</p>
+        }
+      </section>
+
+      <section class="card enter" style="--i: 3" aria-labelledby="ev-h">
+        <header class="card-head">
+          <h2 id="ev-h">Log evidence</h2>
+          <div class="seg" role="group" aria-label="Filter by level">
+            @for (l of ['ALL', 'ERROR', 'WARN', 'INFO']; track l) {
+              <button type="button" [class.on]="level() === l" [attr.aria-pressed]="level() === l" (click)="level.set($any(l))">{{ l }}</button>
+            }
+          </div>
+        </header>
+        @if (visibleLogs().length) {
+          <ol class="logs">
+            @for (l of visibleLogs(); track l.id) {
+              <li [class.hit]="pickedIds().has(l.id)" [class.error]="l.level === 'ERROR'">
+                <span class="ts">{{ l.ts }}</span>
+                <span class="lvl {{ l.level }}">{{ l.level }}</span>
+                <span class="svc-name">{{ l.service }}</span>
+                <span class="msg">{{ l.message }}</span>
+              </li>
+            }
+          </ol>
+        } @else {
+          <p class="empty">No log lines at this level for this incident.</p>
+        }
+      </section>
+    </div>
+
+    <aside class="side">
+      <section class="card enter" style="--i: 4" aria-labelledby="svc-h">
+        <header class="card-head"><h2 id="svc-h">Affected services</h2></header>
+        <ul class="svc-list">
+          @for (s of services(); track s.name) {
+            <li>
+              <span class="health {{ s.health }}">{{ s.health }}</span>
+              <span class="mono svc-name">{{ s.name }}</span>
+              <span class="mono muted">{{ s.p99Ms > 0 ? (s.p99Ms | number) + ' ms' : 'no response' }}</span>
+            </li>
+          } @empty {
+            <li class="empty">No services recorded.</li>
+          }
+        </ul>
+      </section>
+
+      <section class="card enter" style="--i: 5" aria-labelledby="tl-h">
+        <header class="card-head"><h2 id="tl-h">Timeline</h2></header>
+        <ol class="timeline">
+          @for (e of inc.timeline; track $index) {
+            <li>
+              <span class="node" aria-hidden="true"></span>
+              <span class="mono ts">{{ e.ts }}</span>
+              <span class="text">{{ e.text }}</span>
+              <span class="actor">{{ e.actor }}</span>
+            </li>
+          }
+        </ol>
+      </section>
+
+      @if (runbook(); as rb) {
+        <section class="card enter" style="--i: 6" aria-labelledby="rb-h">
+          <header class="card-head">
+            <h2 id="rb-h">Runbook</h2>
+            <span class="mono muted">{{ progress() }}%</span>
+          </header>
+          <p class="rb-title">{{ rb.title }}</p>
+          <div class="progress" aria-hidden="true"><span [style.width.%]="progress()"></span></div>
+          <ol class="steps">
+            @for (s of rb.steps; track s.title; let i = $index) {
+              <li [class.done]="done().has(i)">
+                <button type="button" class="check" [attr.aria-pressed]="done().has(i)" (click)="toggleStep(i)">
+                  <span class="sr-only">Mark step done: </span>{{ done().has(i) ? '✓' : i + 1 }}
+                </button>
+                <div class="step-body">
+                  <strong>{{ s.title }}</strong>
+                  @if (s.command) { <code>{{ s.command }}</code> }
+                  @if (s.note) { <span class="note">{{ s.note }}</span> }
+                </div>
+              </li>
+            }
+          </ol>
+        </section>
+      }
+    </aside>
+  </div>
+} @else {
+  <div class="missing enter">
+    <p class="empty-title">Incident not found.</p>
+    <p class="muted">It may have been resolved and archived, or the link is wrong.</p>
+    <a routerLink="/incidents" class="btn ghost">Back to the feed</a>
+  </div>
+}

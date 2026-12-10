@@ -1,0 +1,126 @@
+<header class="page-head enter" style="--i: 0">
+  <div>
+    <span class="eyebrow">Command center · commerce production</span>
+    <h1>
+      @if (store.loading()) {
+        <span class="skeleton title-sk"></span>
+      } @else {
+        {{ activeAnim() }} {{ activeAnim() === 1 ? 'incident needs' : 'incidents need' }} you.
+      }
+    </h1>
+  </div>
+  <a routerLink="/incidents" class="btn">Open incident feed</a>
+</header>
+
+<section class="tiles" aria-label="Key numbers">
+  <!-- Tile 1: open incidents, split by severity. -->
+  <article class="tile enter" style="--i: 1">
+    <header class="tile-head"><span class="k-label">Open incidents</span></header>
+    @if (store.loading()) { <span class="skeleton k-sk"></span> } @else {
+      <div class="tile-value"><span class="k-value">{{ activeAnim() }}</span></div>
+      <div class="sev-bar" role="img" [attr.aria-label]="'Open incidents by severity'">
+        @for (s of sevSplit(); track s.sev) {
+          @if (s.n) { <span class="seg {{ s.sev.toLowerCase() }}" [style.width.%]="s.pct"></span> }
+        }
+      </div>
+      <div class="legend-row mono">
+        @for (s of sevSplit(); track s.sev) {
+          @if (s.n) { <span><i class="dot {{ s.sev.toLowerCase() }}"></i>{{ s.sev }} {{ s.n }}</span> }
+        }
+      </div>
+    }
+  </article>
+
+  <!-- Tile 2: one segment per service, lit by its real state. -->
+  <article class="tile enter" style="--i: 2">
+    <header class="tile-head"><span class="k-label">Services healthy</span></header>
+    @if (store.loading()) { <span class="skeleton k-sk"></span> } @else {
+      <div class="tile-value"><span class="k-value">{{ healthAnim() }}<small>%</small></span></div>
+      <div class="svc-bar" role="img" aria-label="One segment per service">
+        @for (s of svcSegments(); track s.name) {
+          <span class="svc {{ s.health }}" [attr.title]="s.name + ': ' + s.health"></span>
+        }
+      </div>
+      <div class="legend-row mono"><span>{{ store.degradedCount() }} need attention</span></div>
+    }
+  </article>
+
+  <!-- Tile 3: how many arrived this session. -->
+  <article class="tile enter" style="--i: 3">
+    <header class="tile-head"><span class="k-label">Opened this session</span></header>
+    @if (store.loading()) { <span class="skeleton k-sk"></span> } @else {
+      <div class="tile-value"><span class="k-value">{{ openedAnim() }}</span></div>
+      <div class="legend-row mono"><span>including live arrivals</span></div>
+    }
+  </article>
+
+  <!-- Tile 4: copilot coverage as a ring. -->
+  <article class="tile enter" style="--i: 4">
+    <header class="tile-head"><span class="k-label">Copilot summaries</span></header>
+    @if (store.loading()) { <span class="skeleton k-sk"></span> } @else {
+      <div class="ring-wrap">
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <circle class="track" cx="32" cy="32" r="26" />
+          <circle class="meter" cx="32" cy="32" r="26"
+            [style.stroke-dasharray]="(store.incidents().length ? summariesReady() / store.incidents().length : 0) * 163.4 + ' 163.4'" />
+        </svg>
+        <div>
+          <span class="k-value">{{ readyAnim() }}<small>/ {{ store.incidents().length }}</small></span>
+          <div class="legend-row mono"><span>ready</span></div>
+        </div>
+      </div>
+    }
+  </article>
+</section>
+
+<app-topology />
+
+<div class="two">
+  <section class="panel enter" style="--i: 5" aria-labelledby="recent-h">
+    <div class="panel-head">
+      <h2 id="recent-h">Latest incidents</h2>
+      <a routerLink="/incidents" class="link">View all</a>
+    </div>
+    @if (store.loading()) {
+      <div class="rows-sk">
+        @for (k of [1, 2, 3]; track k) { <span class="skeleton line"></span> }
+      </div>
+    } @else {
+      <ul class="rows">
+        @for (inc of recent(); track inc.id) {
+          <li>
+            <span [class]="sevClass(inc.severity)">{{ inc.severity }}</span>
+            <a [routerLink]="['/incidents', inc.id]" class="row-title">{{ inc.title }}</a>
+            <span class="pill {{ inc.status }}">{{ inc.status }}</span>
+            <span class="mono muted">{{ inc.openedAt | date: 'HH:mm' }}</span>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+
+  <section class="panel enter" style="--i: 6" aria-labelledby="svc-h">
+    <div class="panel-head">
+      <h2 id="svc-h">Services needing attention</h2>
+      <a routerLink="/health" class="link">Service health</a>
+    </div>
+    @if (store.loading()) {
+      <div class="rows-sk">
+        @for (k of [1, 2, 3]; track k) { <span class="skeleton line"></span> }
+      </div>
+    } @else {
+      <ul class="rows">
+        @for (s of store.services(); track s.name) {
+          @if (s.health !== 'healthy') {
+            <li>
+              <span class="health {{ s.health }}">{{ s.health }}</span>
+              <span class="mono svc-name">{{ s.name }}</span>
+              <span class="muted">{{ s.team }}</span>
+              <span class="mono">{{ s.p99Ms > 0 ? (s.p99Ms | number) + ' ms' : '—' }}</span>
+            </li>
+          }
+        }
+      </ul>
+    }
+  </section>
+</div>

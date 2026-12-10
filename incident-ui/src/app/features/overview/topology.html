@@ -1,0 +1,171 @@
+<section class="topo enter" style="--i: 1" aria-labelledby="topo-h">
+  <header class="topo-head">
+    <div>
+      <span class="eyebrow">Causal trail</span>
+      <h2 id="topo-h">Where the failure starts, and where it spreads</h2>
+    </div>
+    @if (open().length) {
+      <div class="picker" role="group" aria-label="Choose an incident">
+        @for (inc of open(); track inc.id) {
+          <button type="button" [class.on]="current()?.id === inc.id" [attr.aria-pressed]="current()?.id === inc.id" (click)="select(inc.id)">
+            <span class="sev-dot s{{ inc.severity.slice(3) }}"></span>
+            <span class="mono">{{ inc.id }}</span>
+          </button>
+        }
+      </div>
+    }
+  </header>
+
+  <!-- Phone: the same trail as a vertical list, in call order. -->
+  <ol class="phone-trail" aria-label="Causal trail, by call depth">
+    @for (r of phoneRows(); track r.name) {
+      <li
+        class="pt {{ r.health }}"
+        [class.trail]="r.inTrail"
+        [class.root]="r.root"
+        [class.quiet]="!r.inTrail"
+        [class.picked]="selectedService() === r.name"
+        [attr.role]="r.inTrail ? 'button' : null"
+        [attr.tabindex]="r.inTrail ? 0 : -1"
+        (click)="r.inTrail && pickService(r.name)"
+        (keydown.enter)="r.inTrail && pickService(r.name)"
+      >
+        <span class="pt-depth mono">{{ r.depth }}</span>
+        <span class="pt-main">
+          <strong class="mono">{{ r.name }}</strong>
+          <span class="muted">{{ r.team }}@if (r.calls.length) { · calls {{ r.calls.join(', ') }} }</span>
+        </span>
+        <span class="pt-side">
+          @if (r.root) { <span class="root-tag">root</span> }
+          <span class="health {{ r.health }}">{{ r.health }}</span>
+        </span>
+      </li>
+    }
+  </ol>
+
+  <div class="stage-box" (mouseleave)="hover.set(null)">
+    <svg
+      #canvas
+      class="canvas"
+      [attr.viewBox]="viewBox"
+      role="img"
+      aria-label="Service dependency map. Drag to pan, Ctrl plus wheel to zoom. Hover or focus a service for details; select a lit service for its evidence."
+      (wheel)="onWheel($event)"
+      (pointerdown)="onPointerDown($event)"
+      (pointermove)="onPointerMove($event, canvas)"
+      (pointerup)="onPointerUp()"
+      (pointercancel)="onPointerUp()"
+    >
+      <g [attr.transform]="transform()">
+      @for (e of edges(); track e.id) {
+        <path
+          class="edge {{ e.health }}"
+          [class.trail]="e.inTrail && !hover()"
+          [class.lit]="isHoverLink(e)"
+          [class.faded]="hover() && !isHoverLink(e)"
+          [attr.d]="e.d"
+        />
+      }
+
+      @for (e of edges(); track e.id) {
+        @if (e.inTrail && !hover()) {
+          <circle class="flow {{ e.health }}" r="3.5">
+            <animateMotion dur="2.6s" repeatCount="indefinite" [attr.path]="e.d" />
+          </circle>
+        }
+      }
+
+      @for (n of nodes(); track n.name) {
+        <g
+          class="node {{ n.health }}"
+          [class.trail]="n.inTrail"
+          [class.root]="n.root"
+          [class.dim]="dimNode(n.name, n.inTrail)"
+          [class.picked]="selectedService() === n.name"
+          [class.hovered]="hover() === n.name"
+          [attr.transform]="'translate(' + n.x + ' ' + n.y + ')'"
+          tabindex="0"
+          role="button"
+          [attr.aria-label]="n.name + ', ' + n.health + (n.inTrail ? '. Select to show evidence.' : '')"
+          [attr.aria-pressed]="selectedService() === n.name"
+          (mouseenter)="hover.set(n.name)"
+          (focus)="hover.set(n.name)"
+          (blur)="hover.set(null)"
+          (click)="clickNode(n.name, n.inTrail)"
+          (keydown.enter)="n.inTrail ? pickService(n.name) : null"
+          (keydown.space)="$event.preventDefault(); n.inTrail ? pickService(n.name) : null"
+        >
+          @if (n.root) {
+            <circle class="ring" [attr.r]="radius + 10" />
+          }
+          <circle class="hit" [attr.r]="radius + 14" />
+          <circle class="core" [attr.r]="radius" />
+          <text class="label mono" y="50" text-anchor="middle">{{ n.name }}</text>
+        </g>
+      }
+      </g>
+    </svg>
+
+    @if (card(); as c) {
+      <div class="tip" [style.left.%]="c.left" [style.top.%]="c.top" role="status" aria-live="polite">
+        <span class="health {{ c.health }}">{{ c.health }}</span>
+        <strong class="mono">{{ c.name }}</strong>
+        <span class="muted">{{ c.team }}</span>
+        <span class="tip-row mono">p99 {{ c.health === 'down' ? '—' : (c.p99Ms | number) + ' ms' }} · {{ c.errorRate | number: '1.1-1' }}% errors</span>
+        @if (c.calls.length) { <span class="tip-row">Calls {{ c.calls.join(', ') }}</span> }
+        @if (c.calledBy.length) { <span class="tip-row">Called by {{ c.calledBy.join(', ') }}</span> }
+        @if (c.inTrail) { <span class="tip-hint">Select for evidence</span> }
+      </div>
+    }
+  </div>
+
+  <footer class="caption">
+    <span class="caption-text">{{ caption() }}</span>
+    <span class="caption-meta mono muted">Hover a service for detail · select a lit one for evidence</span>
+  <div class="zoom" role="group" aria-label="Zoom">
+    <button type="button" (click)="zoomBy(1.25)" aria-label="Zoom in">+</button>
+    <button type="button" (click)="zoomBy(0.8)" aria-label="Zoom out">−</button>
+    <button type="button" (click)="resetView()" aria-label="Reset view" class="reset">Fit</button>
+  </div>
+  </footer>
+
+  @if (evidence(); as ev) {
+    <div class="evidence enter" style="--i: 0" aria-live="polite">
+      <header class="ev-head">
+        <div>
+          <span class="eyebrow">Evidence</span>
+          <strong class="mono ev-svc">{{ ev.service }}</strong>
+        </div>
+        <div class="ev-actions">
+          <a [routerLink]="['/incidents', ev.incidentId]" class="ev-link">Open incident</a>
+          <button type="button" class="ev-close" (click)="selectedService.set(null)" aria-label="Close evidence">×</button>
+        </div>
+      </header>
+
+      @if (ev.logs.length) {
+        <ol class="ev-logs">
+          @for (l of ev.logs; track l.id) {
+            <li>
+              <span class="ts mono">{{ l.ts }}</span>
+              <span class="lvl {{ l.level }} mono">{{ l.level }}</span>
+              <span class="msg mono">{{ l.message }}</span>
+            </li>
+          }
+        </ol>
+      } @else {
+        <p class="ev-none">No log lines from {{ ev.service }} in this incident.</p>
+      }
+
+      @if (ev.claims.length) {
+        <div class="ev-claims">
+          <span class="ev-label">Copilot says</span>
+          @for (c of ev.claims; track c.claim) {
+            <p>{{ c.claim }}</p>
+          }
+        </div>
+      } @else {
+        <p class="ev-none">The copilot has not made a claim about this service yet.</p>
+      }
+    </div>
+  }
+</section>

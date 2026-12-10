@@ -1,0 +1,111 @@
+<header class="page-head enter" style="--i: 0">
+  <div>
+    <span class="eyebrow">Last 30 minutes · 5-minute samples</span>
+    <h1>Service health</h1>
+  </div>
+  <div class="tally" aria-label="Service counts">
+    <span class="tally-item down"><strong>{{ counts().down }}</strong> down</span>
+    <span class="tally-item degraded"><strong>{{ counts().degraded }}</strong> degraded</span>
+    <span class="tally-item healthy"><strong>{{ counts().healthy }}</strong> healthy</span>
+  </div>
+</header>
+
+<div class="toolbar enter" style="--i: 1" role="toolbar" aria-label="Filter services">
+  <div class="chips">
+    @for (f of filters; track f.value) {
+      <button type="button" class="chip" [class.on]="filter() === f.value" [attr.aria-pressed]="filter() === f.value" (click)="filter.set(f.value)">{{ f.label }}</button>
+    }
+  </div>
+  <span class="muted mono hint">p99 threshold {{ threshold }} ms</span>
+</div>
+
+<div class="layout">
+  <section class="list enter" style="--i: 2" aria-label="Services">
+    <table class="table">
+      <thead>
+        <tr>
+          <th scope="col">Service</th>
+          <th scope="col">State</th>
+          <th scope="col" class="num">p99</th>
+          <th scope="col" class="num">Errors</th>
+          <th scope="col">Trend</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (s of rows(); track s.name) {
+          <tr [class.sel]="selected()?.name === s.name" (click)="select(s.name)">
+            <td>
+              <button type="button" class="name" (click)="select(s.name)" [attr.aria-current]="selected()?.name === s.name ? 'true' : null">
+                <span class="mono">{{ s.name }}</span>
+                <span class="team">{{ s.team }}</span>
+              </button>
+            </td>
+            <td><span class="health {{ s.health }}">{{ s.health }}</span></td>
+            <td class="num mono" [class.bad]="s.p99Ms > threshold">{{ s.health === 'down' ? '—' : (s.p99Ms | number) + ' ms' }}</td>
+            <td class="num mono" [class.bad]="s.errorRate >= 1">{{ s.errorRate | number: '1.1-1' }}%</td>
+            <td>
+              <svg class="spark" viewBox="0 0 120 28" preserveAspectRatio="none" aria-hidden="true">
+                <polyline [attr.points]="sparkPoints(s.trend)" [class.up]="trendUp(s)" />
+              </svg>
+            </td>
+          </tr>
+        } @empty {
+          <tr><td colspan="5" class="none">No services match this filter.</td></tr>
+        }
+      </tbody>
+    </table>
+  </section>
+
+  @if (selected(); as s) {
+    @if (chart(); as c) {
+      <aside class="detail">
+        <!-- Re-keyed on the service name so the line redraws each time the selection changes. -->
+        @for (k of [s.name]; track k) {
+          <section class="card enter" style="--i: 3">
+            <header class="card-head">
+              <div>
+                <span class="health {{ s.health }}">{{ s.health }}</span>
+                <h2 class="svc-title mono">{{ s.name }}</h2>
+                <p class="muted team-line">{{ s.team }} · {{ stateSummary(s) }}</p>
+              </div>
+            </header>
+
+            <div class="kpis">
+              <div><span class="k">p99 now</span><span class="v">{{ s.health === 'down' ? '—' : (s.p99Ms | number) + ' ms' }}</span></div>
+              <div><span class="k">Error rate</span><span class="v">{{ s.errorRate | number: '1.1-1' }}%</span></div>
+              <div><span class="k">Depends on</span><span class="v">{{ s.dependsOn.length || 'none' }}</span></div>
+            </div>
+
+            <figure class="chart" [style.aspect-ratio]="c.w + ' / ' + c.h">
+              <svg [attr.viewBox]="'0 0 ' + c.w + ' ' + c.h" role="img" [attr.aria-label]="s.name + ' p99 over the last 30 minutes'">
+                @for (t of c.tickLabels; track t.top) {
+                  <line class="grid" [attr.x1]="c.pad.l" [attr.x2]="c.w - c.pad.r" [attr.y1]="(t.top / 100) * c.h" [attr.y2]="(t.top / 100) * c.h" />
+                }
+                <line class="threshold" [attr.x1]="c.pad.l" [attr.x2]="c.w - c.pad.r" [attr.y1]="c.thresholdY" [attr.y2]="c.thresholdY" />
+                <polygon class="area" [attr.points]="c.area" />
+                <polyline class="line" [attr.points]="c.line" pathLength="1" />
+                <circle class="dot" [attr.cx]="c.last.x" [attr.cy]="c.last.y" r="4" />
+              </svg>
+              @for (t of c.tickLabels; track t.top) {
+                <span class="tick" [style.top.%]="t.top" [style.left.%]="c.tickLeft">{{ t.text }}</span>
+              }
+              <span class="tick threshold-label" [style.top.%]="c.thresholdTop" [style.left.%]="c.thresholdLeft">threshold {{ threshold }} ms</span>
+              <span class="axis-start">30 min ago</span>
+              <span class="axis-end">now</span>
+            </figure>
+
+            <h3>Depends on</h3>
+            <ul class="deps">
+              @for (d of s.dependsOn; track d) { <li class="mono">{{ d }}</li> } @empty { <li class="muted">Nothing upstream</li> }
+            </ul>
+
+            <h3>Used by</h3>
+            <ul class="deps">
+              @for (d of dependents(); track d.name) { <li class="mono">{{ d.name }}</li> } @empty { <li class="muted">No other services</li> }
+            </ul>
+          </section>
+        }
+      </aside>
+    }
+  }
+</div>

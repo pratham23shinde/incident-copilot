@@ -1,0 +1,5 @@
+
+/* Shared surface for every card, panel and table container. */
+:root {
+  --surface: linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0) 60%), var(--panel);
+}

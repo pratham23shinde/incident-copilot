@@ -1,0 +1,13 @@
+# Build output and dependencies
+node_modules/
+dist/
+target/
+.angular/
+.taste-skill/
+npm-install.log
+
+# Logs and editors
+*.log
+.idea/
+*.iml
+.vscode/

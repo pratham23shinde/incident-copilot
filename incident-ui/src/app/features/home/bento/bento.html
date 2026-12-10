@@ -1,0 +1,92 @@
+<section class="section" id="features" aria-labelledby="feat-h">
+  <div class="wrap">
+    <span class="num">02 — FEATURES</span>
+    <div class="head">
+      <div>
+        <p class="eyebrow">Everything on the screen</p>
+        <h2 id="feat-h" class="h2">Built for the first ten minutes of an incident.</h2>
+      </div>
+      <p class="body">The console answers three questions in order: what is failing, why, and what to do. Each tile below is one of those answers.</p>
+    </div>
+
+    <div class="bento">
+      <!-- Live feed: wide tile -->
+      <article class="lit t-feed" (pointermove)="spot($any($event.currentTarget), $event)">
+        <header class="t-head">
+          <span class="dot live" aria-hidden="true"></span>
+          <span class="t-tag">Live feed</span>
+          <span class="t-meta mono">streamed over SSE</span>
+        </header>
+        <h3>New incidents arrive without a refresh.</h3>
+        <ul class="feed">
+          <li><span class="sev s1">SEV1</span><span class="f-title">Notification delivery stopped</span><span class="f-svc mono">notifications</span><span class="mono f-age">86m</span></li>
+          <li><span class="sev s2">SEV2</span><span class="f-title">Checkout p99 latency above 1.2 s</span><span class="f-svc mono">checkout-api</span><span class="mono f-age">49m</span></li>
+          <li class="new"><span class="sev s3">SEV3</span><span class="f-title">Inventory reservations returning 503</span><span class="f-svc mono">inventory</span><span class="mono f-age">just now</span></li>
+        </ul>
+        <a class="go" routerLink="/incidents">Open the feed</a>
+      </article>
+
+      <!-- Copilot confidence -->
+      <article class="lit t-ring" (pointermove)="spot($any($event.currentTarget), $event)">
+        <header class="t-head"><span class="t-tag">Copilot</span></header>
+        <div class="ring-wrap">
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <circle cx="60" cy="60" r="50" class="track" />
+            <circle cx="60" cy="60" r="50" class="arc" pathLength="100" />
+          </svg>
+          <div class="ring-val"><strong>69%</strong><span>confidence</span></div>
+        </div>
+        <p class="t-small">Each score is a fixed formula over the evidence, so it can be argued with.</p>
+      </article>
+
+      <!-- Severity split -->
+      <article class="lit t-sev" (pointermove)="spot($any($event.currentTarget), $event)">
+        <header class="t-head"><span class="t-tag">Severity</span></header>
+        <div class="stack" role="img" aria-label="Open incidents: 1 SEV1, 13 SEV2, 24 SEV3">
+          <i class="s1" style="flex: 1"></i><i class="s2" style="flex: 13"></i><i class="s3" style="flex: 24"></i>
+        </div>
+        <ul class="legend mono">
+          <li><span class="sw s1"></span>SEV1 <b>1</b></li>
+          <li><span class="sw s2"></span>SEV2 <b>13</b></li>
+          <li><span class="sw s3"></span>SEV3 <b>24</b></li>
+        </ul>
+      </article>
+
+      <!-- Citations -->
+      <article class="lit t-cite" (pointermove)="spot($any($event.currentTarget), $event)">
+        <header class="t-head"><span class="t-tag">Evidence</span></header>
+        <h3>A claim with no log line is not shown.</h3>
+        <p class="t-small">Each citation links to the exact lines it rests on, in the order they happened.</p>
+        <p class="cite mono">postgres-orders logged 2 lines <span>l-03 · l-04</span></p>
+      </article>
+
+      <!-- Runbooks -->
+      <article class="lit t-run" (pointermove)="spot($any($event.currentTarget), $event)">
+        <header class="t-head"><span class="t-tag">Runbooks</span></header>
+        <ol class="checks">
+          <li class="done">Confirm the slow queries</li>
+          <li class="done">Check connection pool saturation</li>
+          <li>Shed non-critical traffic</li>
+        </ol>
+        <p class="t-small">Commands are copied as written. The console never runs them for you.</p>
+        <a class="go" routerLink="/runbooks">Open runbooks</a>
+      </article>
+
+      <!-- Keyboard -->
+      <article class="lit t-keys" (pointermove)="spot($any($event.currentTarget), $event)">
+        <header class="t-head"><span class="t-tag">Keyboard</span></header>
+        <div class="keys">
+          <kbd>Ctrl</kbd><span>+</span><kbd>K</kbd>
+        </div>
+        <p class="t-small">Jump to any page or incident from anywhere, then move with the arrow keys.</p>
+      </article>
+
+      <!-- Phone -->
+      <article class="lit t-phone" (pointermove)="spot($any($event.currentTarget), $event)">
+        <header class="t-head"><span class="t-tag">Phone</span></header>
+        <h3>The same console, in your pocket.</h3>
+        <p class="t-small">The menu folds away, the causal trail becomes a list, and every panel stacks in reading order.</p>
+      </article>
+    </div>
+  </div>
+</section>

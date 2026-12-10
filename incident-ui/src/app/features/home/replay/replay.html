@@ -1,0 +1,71 @@
+<section class="section" id="replay" aria-labelledby="rp-h">
+  <div class="wrap">
+    <span class="num">03 — REPLAY</span>
+    <div class="head">
+      <div>
+        <p class="eyebrow">Replay an incident</p>
+        <h2 id="rp-h" class="h2">Drag through an incident and watch the evidence arrive.</h2>
+      </div>
+      <p class="body">This is the checkout incident from the console, in order. Move the scrubber and the timeline and the copilot's summary fill in at the moment each was known.</p>
+    </div>
+
+    <div class="rp lit" (pointermove)="spot($any($event.currentTarget), $event)">
+      <div class="rp-top">
+        <div class="clock">
+          <span class="mono big">{{ current().time }}</span>
+          <span class="mono small">{{ current().kind }}</span>
+        </div>
+        <div class="stat mono">{{ visible().length }} of {{ moments.length }} events</div>
+      </div>
+
+      <div class="track-wrap">
+        <div class="track" aria-hidden="true">
+          <span class="fill" [style.width.%]="progress()"></span>
+          @for (m of moments; track $index; let i = $index) {
+            <span class="tick" [class.on]="i <= index()" [class.hot]="m.kind === 'copilot'" [style.left.%]="(i / max) * 100"></span>
+          }
+        </div>
+        <input
+          type="range"
+          class="scrub"
+          min="0"
+          [max]="max"
+          step="1"
+          [value]="index()"
+          aria-label="Scrub through the incident timeline"
+          [attr.aria-valuetext]="current().time + ' — ' + current().text"
+          (input)="onScrub($any($event.target).value)"
+        />
+      </div>
+
+      <div class="panes">
+        <ol class="events" aria-label="Events so far">
+          @for (m of visible(); track $index) {
+            <li class="ev" [class.latest]="$last" [class.cop]="m.kind === 'copilot'">
+              <span class="mono t">{{ m.time }}</span>
+              <span class="k mono">{{ m.kind }}</span>
+              <span class="txt">{{ m.text }}</span>
+              @if (m.line) { <span class="ln mono">{{ m.line }}</span> }
+            </li>
+          }
+        </ol>
+
+        <aside class="cop-pane" [class.ready]="copilotReady()" aria-live="polite">
+          <p class="cop-tag mono">Copilot</p>
+          @if (copilotReady()) {
+            <h3>Most likely cause: postgres-orders is failing.</h3>
+            <p class="cop-body">Two lines from postgres-orders, then checkout-api's pool filled. Payments only shows symptoms, so it is not blamed.</p>
+            <ul class="cop-cites mono">
+              <li>postgres-orders: l-03 · l-04</li>
+              <li>checkout-api: l-02 · l-05</li>
+              <li>payments: l-07</li>
+            </ul>
+          } @else {
+            <h3 class="wait">Collecting evidence…</h3>
+            <p class="cop-body">The summary appears at 09:52, once the copilot has read the lines so far.</p>
+          }
+        </aside>
+      </div>
+    </div>
+  </div>
+</section>

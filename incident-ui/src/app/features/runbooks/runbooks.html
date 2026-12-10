@@ -1,0 +1,85 @@
+<header class="page-head enter" style="--i: 0">
+  <div>
+    <span class="eyebrow">{{ store.runbooks().length }} runbooks · {{ staleCount() }} past review date</span>
+    <h1>Runbooks</h1>
+  </div>
+  <p class="muted note-top">Each runbook lists its owner's checks in order. Commands are copied as written; run them only with the commander's approval.</p>
+</header>
+
+<div class="split enter" style="--i: 1">
+  <section class="index" aria-label="Runbook index">
+    @for (rb of list(); track rb.id) {
+      <button type="button" class="entry" [class.on]="selected()?.id === rb.id" [attr.aria-current]="selected()?.id === rb.id ? 'true' : null" (click)="select(rb.id)">
+        <span class="entry-top">
+          <span class="rb-id mono">{{ rb.id }}</span>
+          @if (isStale(rb)) { <span class="stale">review due</span> }
+        </span>
+        <span class="entry-title">{{ rb.title }}</span>
+        <span class="entry-scope">
+          @for (s of services(rb.scope); track s) { <span class="tag mono">{{ s }}</span> }
+        </span>
+      </button>
+    } @empty {
+      <p class="none">No runbooks match “{{ store.query() }}”.</p>
+    }
+  </section>
+
+  @if (selected(); as rb) {
+    <article class="detail" aria-live="polite">
+      @for (k of [rb.id]; track k) {
+        <div class="enter" style="--i: 0">
+          <div class="detail-head">
+            <div>
+              <span class="eyebrow">Runbook · {{ rb.id }}</span>
+              <h2>{{ rb.title }}</h2>
+            </div>
+            <dl class="review">
+              <div>
+                <dt>Last reviewed</dt>
+                <dd class="mono">{{ rb.lastReviewed }}</dd>
+              </div>
+              <div>
+                <dt>Age</dt>
+                <dd [class.stale-text]="isStale(rb)" class="mono">{{ daysSince(rb) }} days</dd>
+              </div>
+            </dl>
+          </div>
+
+          <p class="scope">
+            Applies to
+            @for (s of services(rb.scope); track s) { <span class="tag mono">{{ s }}</span> }
+          </p>
+
+          @if (inUse().length) {
+            <div class="inuse" role="status">
+              <span class="inuse-label">In use by {{ inUse().length }} open {{ inUse().length === 1 ? 'incident' : 'incidents' }}</span>
+              @for (i of inUse(); track i.id) {
+                <a [routerLink]="['/incidents', i.id]" class="mono">{{ i.id }}</a>
+              }
+            </div>
+          }
+        </div>
+      }
+
+      <ol class="steps">
+        @for (s of rb.steps; track s.title; let i = $index) {
+          <li class="enter" style="--i: {{ i + 2 }}">
+            <span class="step-no mono">{{ i + 1 }}</span>
+            <div class="step-body">
+              <strong>{{ s.title }}</strong>
+              @if (s.note) { <span class="note">{{ s.note }}</span> }
+              @if (s.command) {
+                <div class="cmd">
+                  <code>{{ s.command }}</code>
+                  <button type="button" class="copy" (click)="copy(s.command, i)" [attr.aria-label]="'Copy command for step ' + (i + 1)">
+                    {{ copiedStep() === i ? 'Copied' : 'Copy' }}
+                  </button>
+                </div>
+              }
+            </div>
+          </li>
+        }
+      </ol>
+    </article>
+  }
+</div>
