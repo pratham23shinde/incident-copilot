@@ -25,6 +25,8 @@ export class IncidentService {
   /** The approval audit log, newest first. */
   readonly audit = this._audit.asReadonly();
   readonly awaitingCount = computed(() => this._actions().filter((a) => a.state === 'AWAITING_APPROVAL').length);
+  /** The name of the person at the console. Used to request and decide; remembered between visits. */
+  readonly operator = signal(localStorage.getItem("ic.operator") ?? "");
   readonly connected = signal(false);
   /** False until the first connection opens, so startup reads as Connecting, not as a failure. */
   readonly hasConnected = signal(false);
@@ -58,6 +60,11 @@ export class IncidentService {
   constructor() {
     this.loadSnapshot();
     this.connectStream();
+  }
+
+  setOperator(name: string): void {
+    this.operator.set(name);
+    localStorage.setItem("ic.operator", name);
   }
 
   incident(id: string): Incident | undefined {

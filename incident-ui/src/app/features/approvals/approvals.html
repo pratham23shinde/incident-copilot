@@ -4,11 +4,22 @@
     <h1>Approvals</h1>
   </div>
   <p class="muted note-top">
-    Commands proposed against an open incident pass the gate first. Low-risk commands on that incident's own services are cleared automatically. Everything else waits for a named person who did not request it. Nothing here runs a command.
+    Commands proposed against an open incident pass the gate first. Low-risk commands on that incident's own services are cleared automatically. Everything else waits for a named person who did not request it. Approving clears a command to run; nothing here runs it.
   </p>
 </header>
 
-<div class="tiles enter" style="--i: 1" role="group" aria-label="Filter actions by state">
+<div class="who enter" style="--i: 1">
+  <label class="field">
+    <span>Your name (the approver)</span>
+    <input type="text" maxlength="60" placeholder="Required to approve or reject" [value]="operator()" (input)="store.setOperator($any($event.target).value)" />
+  </label>
+  <label class="field">
+    <span>Decision note (optional)</span>
+    <input type="text" maxlength="160" [value]="note()" (input)="note.set($any($event.target).value)" />
+  </label>
+</div>
+
+<div class="tiles enter" style="--i: 2" role="group" aria-label="Filter actions by state">
   @for (t of tiles(); track t.value) {
     <button type="button" class="tile {{ t.value }}" [class.on]="filter() === t.value" [attr.aria-pressed]="filter() === t.value" (click)="select(t.value)">
       <span class="n mono">{{ t.count }}</span>
@@ -17,7 +28,7 @@
   }
 </div>
 
-<div class="split enter" style="--i: 2">
+<div class="split enter" style="--i: 3">
   <section class="panel" aria-labelledby="act-h">
     <h2 id="act-h">Actions</h2>
     @for (a of actions(); track a.id) {
@@ -36,6 +47,15 @@
         </p>
         @if (a.reason) {
           <p class="small reason">{{ a.reason }}</p>
+        }
+        @if (a.state === 'AWAITING_APPROVAL') {
+          <div class="decide">
+            <button type="button" class="btn" [disabled]="!canAct()" (click)="decide(a, 'approve')">Approve</button>
+            <button type="button" class="btn ghost" [disabled]="!canAct()" (click)="decide(a, 'reject')">Reject</button>
+            @if (!canAct()) {
+              <span class="small muted">Enter your name above first.</span>
+            }
+          </div>
         }
       </article>
     } @empty {

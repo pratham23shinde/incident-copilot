@@ -22,7 +22,7 @@ export class ApprovalGate {
   /** The runbook's steps; those with a command can be loaded into the request form. */
   readonly steps = input<RunbookStep[]>([]);
 
-  private readonly store = inject(IncidentService);
+  protected readonly store = inject(IncidentService);
   private readonly toasts = inject(ToastService);
 
   protected readonly riskLabel = RISK_LABEL;
@@ -38,7 +38,7 @@ export class ApprovalGate {
   protected readonly commandSteps = computed(() => this.steps().filter((s) => !!s.command));
 
   /** The person at the console. Needed to request and to decide, and never the copilot. */
-  protected readonly operator = signal('');
+  protected readonly operator = this.store.operator;
   protected readonly note = signal('');
   protected readonly title = signal('');
   protected readonly command = signal('');

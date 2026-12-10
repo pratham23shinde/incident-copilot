@@ -12,7 +12,7 @@
   <div class="who">
     <label class="field">
       <span>Your name</span>
-      <input type="text" maxlength="60" placeholder="Used to request and to decide" [value]="operator()" (input)="operator.set($any($event.target).value)" />
+      <input type="text" maxlength="60" placeholder="Used to request and to decide" [value]="operator()" (input)="store.setOperator($any($event.target).value)" />
     </label>
     <label class="field">
       <span>Decision note (optional)</span>
