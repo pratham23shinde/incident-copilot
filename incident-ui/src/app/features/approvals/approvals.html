@@ -1,0 +1,65 @@
+<header class="page-head enter" style="--i: 0">
+  <div>
+    <span class="eyebrow">{{ tiles()[1].count }} awaiting a decision · {{ store.audit().length }} audit entries</span>
+    <h1>Approvals</h1>
+  </div>
+  <p class="muted note-top">
+    Commands proposed against an open incident pass the gate first. Low-risk commands on that incident's own services are cleared automatically. Everything else waits for a named person who did not request it. Nothing here runs a command.
+  </p>
+</header>
+
+<div class="tiles enter" style="--i: 1" role="group" aria-label="Filter actions by state">
+  @for (t of tiles(); track t.value) {
+    <button type="button" class="tile {{ t.value }}" [class.on]="filter() === t.value" [attr.aria-pressed]="filter() === t.value" (click)="select(t.value)">
+      <span class="n mono">{{ t.count }}</span>
+      <span>{{ t.label }}</span>
+    </button>
+  }
+</div>
+
+<div class="split enter" style="--i: 2">
+  <section class="panel" aria-labelledby="act-h">
+    <h2 id="act-h">Actions</h2>
+    @for (a of actions(); track a.id) {
+      <article class="row">
+        <div class="row-top">
+          <span class="state {{ a.state }}">{{ stateLabel[a.state] }}</span>
+          <span class="risk {{ a.risk }}">{{ riskLabel[a.risk] }}</span>
+          <a class="mono" [routerLink]="['/incidents', a.incidentId]">{{ a.incidentId }}</a>
+          <span class="mono muted">{{ a.proposedAt | date: 'HH:mm:ss' }}</span>
+        </div>
+        <strong>{{ a.title }}</strong>
+        <code>{{ a.command }}</code>
+        <p class="small muted">
+          Service {{ a.service }} · requested by {{ a.proposedBy }}
+          @if (a.decidedBy) { · decided by {{ a.decidedBy }} }
+        </p>
+        @if (a.reason) {
+          <p class="small reason">{{ a.reason }}</p>
+        }
+      </article>
+    } @empty {
+      <p class="empty">No actions in this state.</p>
+    }
+  </section>
+
+  <section class="panel" aria-labelledby="audit-h">
+    <h2 id="audit-h">Audit log</h2>
+    <p class="small muted">Append-only. Every proposal, block, clearance and decision, newest first.</p>
+    <ol class="audit">
+      @for (e of store.audit(); track $index) {
+        <li class="{{ e.event }}">
+          <span class="mono ts">{{ e.at | date: 'HH:mm:ss' }}</span>
+          <span class="event mono">{{ e.event }}</span>
+          <span class="who">{{ e.actor }}</span>
+          <span class="detail">
+            <span class="mono muted">{{ e.actionId }} · {{ e.incidentId }}</span>
+            {{ e.detail }}
+          </span>
+        </li>
+      } @empty {
+        <li class="empty">Nothing recorded yet.</li>
+      }
+    </ol>
+  </section>
+</div>

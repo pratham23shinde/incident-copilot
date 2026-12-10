@@ -152,6 +152,14 @@ public class IncidentService {
         }
     }
 
+    /** Adds a timeline entry from another part of the service, such as the approval gate. */
+    public synchronized Incident note(String id, String text, String actor) {
+        Incident updated = get(id).withEvent(new TimelineEvent(Times.hhmm(clock.instant()), text, actor));
+        incidents.put(id, updated);
+        events.publish("incident.updated", updated);
+        return updated;
+    }
+
     private Optional<Incident> find(String id) {
         return Optional.ofNullable(incidents.get(id));
     }

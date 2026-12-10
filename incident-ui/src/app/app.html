@@ -40,6 +40,11 @@
         <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3.5h8.5L16 6v10.5H5z"/><path d="M8 9h5M8 12h5M8 15h3"/></svg>
         <span class="txt">Runbooks</span>
       </a>
+      <a routerLink="/approvals" routerLinkActive="on">
+        <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l3.8 3.8L16 6"/><rect x="2.5" y="2.5" width="15" height="15" rx="3"/></svg>
+        <span class="txt">Approvals</span>
+        @if (store.awaitingCount() > 0) { <span class="count warn">{{ store.awaitingCount() }}</span> }
+      </a>
     </nav>
 
     <div class="rail-foot">

@@ -28,5 +28,10 @@ export const routes: Routes = [
     path: 'runbooks',
     loadComponent: () => import('./features/runbooks/runbooks').then((m) => m.Runbooks),
   },
+  {
+    path: 'approvals',
+    title: 'Approvals · Incident Copilot',
+    loadComponent: () => import('./features/approvals/approvals').then((m) => m.Approvals),
+  },
   { path: '**', redirectTo: 'incidents' },
 ];

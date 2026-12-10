@@ -69,6 +69,7 @@ export class App {
       { label: 'Incidents', hint: 'Live feed', route: ['/incidents'] },
       { label: 'Service health', hint: 'Services and latency', route: ['/health'] },
       { label: 'Runbooks', hint: 'Steps and commands', route: ['/runbooks'] },
+      { label: 'Approvals', hint: 'Gate and audit log', route: ['/approvals'] },
     ];
     const incidents: PaletteItem[] = this.store.incidents().map((i) => ({
       label: `${i.id} · ${i.title}`,

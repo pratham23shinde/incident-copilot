@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { IncidentService } from '../../core/incident.service';
 import { Citation, IncidentStatus, LogLine, Severity } from '../../core/models';
+import { ApprovalGate } from './gate/gate';
 
 type LevelFilter = 'ALL' | 'ERROR' | 'WARN' | 'INFO';
 
@@ -16,7 +17,7 @@ const NEXT_STATUS: Record<IncidentStatus, { to: IncidentStatus; label: string; t
 
 @Component({
   selector: 'app-detail',
-  imports: [RouterLink, DatePipe, DecimalPipe],
+  imports: [RouterLink, DatePipe, DecimalPipe, ApprovalGate],
   templateUrl: './detail.html',
   styleUrl: './detail.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -38,6 +38,14 @@ public record Incident(
                 owner, impact, runbookId, rootCause, summary, logs, next);
     }
 
+    /** Adds a timeline entry without changing anything else, such as an approval decision. */
+    public Incident withEvent(TimelineEvent event) {
+        List<TimelineEvent> next = new ArrayList<>(timeline);
+        next.add(event);
+        return new Incident(id, title, severity, status, services, openedAt, resolvedAt,
+                owner, impact, runbookId, rootCause, summary, logs, next);
+    }
+
     public Incident withAnalysis(String newRootCause, RootCauseSummary newSummary,
                                  List<LogLine> newLogs, TimelineEvent event) {
         List<TimelineEvent> next = new ArrayList<>(timeline);

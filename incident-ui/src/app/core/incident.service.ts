@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
-import { forkJoin } from 'rxjs';
-import { Incident, IncidentStatus, Runbook, ServiceHealth, Severity } from './models';
+import { Observable, forkJoin, tap } from 'rxjs';
+import { AuditEntry, Incident, IncidentStatus, ProposedAction, Runbook, ServiceHealth, Severity } from './models';
 
 const SEVERITY_RANK: Record<Severity, number> = { SEV1: 1, SEV2: 2, SEV3: 3, SEV4: 4 };
 
@@ -18,6 +18,13 @@ export class IncidentService {
   private readonly _services = signal<ServiceHealth[]>([]);
   private readonly _runbooks = signal<Runbook[]>([]);
   readonly runbooks = this._runbooks.asReadonly();
+  private readonly _actions = signal<ProposedAction[]>([]);
+  private readonly _audit = signal<AuditEntry[]>([]);
+  /** Every proposed action, newest first. */
+  readonly actions = this._actions.asReadonly();
+  /** The approval audit log, newest first. */
+  readonly audit = this._audit.asReadonly();
+  readonly awaitingCount = computed(() => this._actions().filter((a) => a.state === 'AWAITING_APPROVAL').length);
   readonly connected = signal(false);
   /** False until the first connection opens, so startup reads as Connecting, not as a failure. */
   readonly hasConnected = signal(false);
@@ -69,16 +76,41 @@ export class IncidentService {
     });
   }
 
+  /** Proposes a command against an incident. The gate decides its state; the observable emits that result. */
+  propose(
+    incidentId: string,
+    body: { title: string; command: string; service: string; proposedBy?: string },
+  ): Observable<ProposedAction> {
+    return this.http
+      .post<ProposedAction>(`/api/incidents/${incidentId}/actions`, body)
+      .pipe(tap((action) => this.receiveAction(action)));
+  }
+
+  /** Approves or rejects an action waiting for a person. The server refuses the requester approving their own action. */
+  decide(
+    actionId: string,
+    verdict: 'approve' | 'reject',
+    approver: string,
+    reason: string,
+  ): Observable<ProposedAction> {
+    return this.http
+      .post<ProposedAction>(`/api/approvals/${actionId}/${verdict}`, { approver, reason: reason || null })
+      .pipe(tap((action) => this.receiveAction(action)));
+  }
+
   private loadSnapshot(): void {
     forkJoin({
       incidents: this.http.get<Incident[]>('/api/incidents'),
       services: this.http.get<ServiceHealth[]>('/api/services'),
       runbooks: this.http.get<Runbook[]>('/api/runbooks'),
+      actions: this.http.get<ProposedAction[]>('/api/approvals'),
     }).subscribe({
-      next: ({ incidents, services, runbooks }) => {
+      next: ({ incidents, services, runbooks, actions }) => {
         this._incidents.set(incidents);
         this._services.set(services);
         this._runbooks.set(runbooks);
+        this._actions.set(actions);
+        this.loadAudit();
         this.loading.set(false);
       },
       error: () => {
@@ -102,13 +134,27 @@ export class IncidentService {
     source.onerror = () => this.connected.set(false); // EventSource retries on its own
 
     source.addEventListener('incident.created', (e) => this.receive(this.parse(e), true));
-    source.addEventListener('incident.updated', (e) => this.receive(this.parse(e), false));
+    source.addEventListener('incident.updated', (e) => this.receive(this.parse<Incident>(e), false));
+    source.addEventListener('action.updated', (e) => this.receiveAction(this.parse<ProposedAction>(e)));
 
     this.destroyRef.onDestroy(() => source.close());
   }
 
-  private parse(event: Event): Incident {
-    return JSON.parse((event as MessageEvent<string>).data) as Incident;
+  private parse<T>(event: Event): T {
+    return JSON.parse((event as MessageEvent<string>).data) as T;
+  }
+
+  private receiveAction(action: ProposedAction): void {
+    this._actions.update((list) =>
+      list.some((a) => a.id === action.id)
+        ? list.map((a) => (a.id === action.id ? action : a))
+        : [action, ...list],
+    );
+    this.loadAudit();
+  }
+
+  private loadAudit(): void {
+    this.http.get<AuditEntry[]>('/api/approvals/audit').subscribe((entries) => this._audit.set(entries));
   }
 
   private receive(incident: Incident, isNew: boolean): void {

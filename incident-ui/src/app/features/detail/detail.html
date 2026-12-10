@@ -118,8 +118,10 @@
         </ol>
       </section>
 
+      <app-approval-gate [incident]="inc" [steps]="runbook()?.steps ?? []" />
+
       @if (runbook(); as rb) {
-        <section class="card enter" style="--i: 6" aria-labelledby="rb-h">
+        <section class="card enter" style="--i: 7" aria-labelledby="rb-h">
           <header class="card-head">
             <h2 id="rb-h">Runbook</h2>
             <span class="mono muted">{{ progress() }}%</span>

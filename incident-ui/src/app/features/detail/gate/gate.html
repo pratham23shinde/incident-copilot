@@ -1,0 +1,87 @@
+<section class="card enter" style="--i: 6" aria-labelledby="gate-h">
+  <header class="card-head">
+    <h2 id="gate-h">Approval gate</h2>
+    @if (waiting() > 0) {
+      <span class="waiting mono">{{ waiting() }} waiting</span>
+    }
+  </header>
+  <p class="gate-note">
+    The gate checks each command against this incident's services and its risk. Cleared means a person may run it; the console never runs commands.
+  </p>
+
+  <div class="who">
+    <label class="field">
+      <span>Your name</span>
+      <input type="text" maxlength="60" placeholder="Used to request and to decide" [value]="operator()" (input)="operator.set($any($event.target).value)" />
+    </label>
+    <label class="field">
+      <span>Decision note (optional)</span>
+      <input type="text" maxlength="160" [value]="note()" (input)="note.set($any($event.target).value)" />
+    </label>
+  </div>
+
+  @if (actions().length) {
+    <ul class="items">
+      @for (a of actions(); track a.id) {
+        <li class="item {{ a.state }}">
+          <div class="item-top">
+            <span class="state {{ a.state }}">{{ stateLabel[a.state] }}</span>
+            <span class="risk {{ a.risk }}">{{ riskLabel[a.risk] }}</span>
+            <span class="mono muted">{{ a.id }} · {{ a.proposedAt | date: 'HH:mm' }}</span>
+          </div>
+          <strong class="item-title">{{ a.title }}</strong>
+          <code>{{ a.command }}</code>
+          <span class="svc mono muted">service {{ a.service }} · requested by {{ a.proposedBy }}</span>
+
+          @if (a.state === 'AWAITING_APPROVAL') {
+            <div class="decide">
+              <button type="button" class="btn" [disabled]="!canAct()" (click)="decide(a, 'approve')">Approve</button>
+              <button type="button" class="btn ghost" [disabled]="!canAct()" (click)="decide(a, 'reject')">Reject</button>
+            </div>
+            @if (!canAct()) {
+              <p class="decided">Enter your name above to decide. You cannot approve what you requested.</p>
+            }
+          } @else if (a.state === 'BLOCKED' || a.decidedBy === 'policy') {
+            <p class="decided">{{ a.reason }}</p>
+          } @else {
+            <p class="decided">{{ a.state === 'APPROVED' ? 'Approved' : 'Rejected' }} by {{ a.decidedBy }}</p>
+            @if (a.reason) {
+              <p class="decided note">“{{ a.reason }}”</p>
+            }
+          }
+        </li>
+      }
+    </ul>
+  } @else {
+    <p class="empty">Nothing proposed for this incident yet.</p>
+  }
+
+  <form class="propose" (submit)="$event.preventDefault(); propose()">
+    <h3>Propose a command</h3>
+    @if (commandSteps().length) {
+      <div class="from-runbook" role="group" aria-label="Load a runbook step into the form">
+        @for (s of commandSteps(); track s.title) {
+          <button type="button" class="chip" (click)="prefill(s)">{{ s.title }}</button>
+        }
+      </div>
+    }
+    <label class="field">
+      <span>Title</span>
+      <input type="text" maxlength="160" [value]="title()" (input)="title.set($any($event.target).value)" />
+    </label>
+    <label class="field">
+      <span>Command</span>
+      <textarea rows="2" maxlength="400" class="mono" [value]="command()" (input)="command.set($any($event.target).value)"></textarea>
+    </label>
+    <label class="field">
+      <span>Service it touches</span>
+      <input type="text" maxlength="60" list="gate-services" [value]="service()" (input)="service.set($any($event.target).value)" />
+      <datalist id="gate-services">
+        @for (s of incident().services; track s) {
+          <option [value]="s"></option>
+        }
+      </datalist>
+    </label>
+    <button type="submit" class="btn" [disabled]="busy()">Request approval</button>
+  </form>
+</section>

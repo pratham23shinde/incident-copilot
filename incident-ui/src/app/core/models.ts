@@ -70,3 +70,33 @@ export interface Runbook {
   lastReviewed: string;
   steps: RunbookStep[];
 }
+
+/** How much harm a command can do; set by the gate from the command text. */
+export type Risk = 'LOW' | 'MEDIUM' | 'HIGH';
+export type ActionState = 'AWAITING_APPROVAL' | 'APPROVED' | 'REJECTED' | 'BLOCKED';
+
+/** A command proposed against an incident. APPROVED means cleared to run by a person; nothing is executed here. */
+export interface ProposedAction {
+  id: string;
+  incidentId: string;
+  title: string;
+  command: string;
+  service: string;
+  risk: Risk;
+  state: ActionState;
+  proposedBy: string;
+  proposedAt: string;
+  decidedBy?: string | null;
+  decidedAt?: string | null;
+  reason?: string | null;
+}
+
+/** One line of the approval audit log. */
+export interface AuditEntry {
+  at: string;
+  actionId: string;
+  incidentId: string;
+  event: 'proposed' | 'blocked' | 'auto-approved' | 'approved' | 'rejected';
+  actor: string;
+  detail: string;
+}
